@@ -1,0 +1,26 @@
+{
+  "name": "عُمرة 2027 • نظام إدارة الرحلة الشخصي",
+  "short_name": "عُمرة 2027",
+  "description": "نظام إدارة رحلة العمرة الشخصي — يعمل بدون إنترنت",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#f2f4f7",
+  "theme_color": "#146c53",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

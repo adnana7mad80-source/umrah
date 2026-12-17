@@ -1,0 +1,2342 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f2f4f7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="عُمرة 2027">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="manifest" href="./manifest.json">
+<title>عُمرة 2027 • نظام إدارة الرحلة الشخصي</title>
+<style>
+:root{
+  --bg:#f2f4f7;
+  --surface:#ffffff;
+  --surface-2:#f8faf9;
+  --ink:#14201c;
+  --muted:#63726c;
+  --line:#e3e8e5;
+  --primary:#146c53;
+  --primary-dark:#0e513e;
+  --primary-soft:#e2f3ec;
+  --gold:#9a6b07;
+  --gold-soft:#fdf5e2;
+  --blue:#1d4ed8;
+  --blue-soft:#eaf1ff;
+  --warn:#b45309;
+  --warn-soft:#fff4e2;
+  --danger:#c81e1e;
+  --danger-soft:#fdecec;
+  --shadow:0 6px 24px rgba(16,37,26,0.06);
+  --radius:20px;
+  --radius-sm:14px;
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Arabic","Segoe UI",Tahoma,Arial,sans-serif;
+  line-height:1.6;
+  padding-bottom:calc(82px + var(--safe-b));
+}
+a{color:var(--primary);text-decoration:none}
+a:hover{text-decoration:underline}
+header.topbar{
+  position:sticky;top:0;z-index:40;
+  background:rgba(255,255,255,0.92);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--line);
+}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.topbar-inner{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 0;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-badge{
+  width:38px;height:38px;border-radius:12px;
+  background:var(--primary);color:#fff;
+  display:grid;place-items:center;font-weight:800;font-size:17px;flex:none;
+}
+.brand-title{font-size:16px;font-weight:800;letter-spacing:-0.02em;margin:0}
+.brand-sub{font-size:12px;color:var(--muted);margin:0}
+.desktop-nav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.desktop-nav::-webkit-scrollbar{display:none}
+.nav-btn{
+  border:1px solid transparent;background:transparent;color:var(--muted);
+  padding:8px 13px;border-radius:999px;font:inherit;font-size:13px;font-weight:650;
+  cursor:pointer;white-space:nowrap;transition:all .15s;min-height:38px;
+}
+.nav-btn:hover{background:var(--surface-2);color:var(--ink)}
+.nav-btn.active{background:var(--primary-soft);color:var(--primary);border-color:#c4e6d7}
+
+main{padding:18px 0 36px}
+.view{display:none}
+.view.active{display:block}
+.subtabs{
+  display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;
+  margin-bottom:16px;padding-bottom:4px;
+}
+.subtabs::-webkit-scrollbar{display:none}
+.subtab-btn{
+  border:1px solid var(--line);background:var(--surface);color:var(--muted);
+  padding:8px 14px;border-radius:999px;font:inherit;font-size:13px;font-weight:650;
+  cursor:pointer;white-space:nowrap;min-height:38px;transition:all .15s;
+}
+.subtab-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.subview{display:none}
+.subview.active{display:block}
+
+.card{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);
+  margin-bottom:14px;min-width:0;
+}
+.card-head{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;margin-bottom:12px;flex-wrap:wrap;
+}
+.card-head h2,.card-head h3{margin:0}
+h1{font-size:clamp(22px,4vw,30px);margin:0 0 6px;letter-spacing:-0.03em}
+h2{font-size:18px;margin:0 0 10px;letter-spacing:-0.01em}
+h3{font-size:15px;margin:0 0 8px}
+
+.grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+
+.kpi{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);min-width:0;
+}
+.kpi-label{font-size:12px;color:var(--muted);font-weight:600}
+.kpi-val{font-size:clamp(21px,3.5vw,28px);font-weight:850;letter-spacing:-0.03em;margin:4px 0}
+.kpi-hint{font-size:12px;color:var(--muted)}
+
+.hero-card{
+  background:linear-gradient(135deg,#115e48 0%,#187a5e 100%);
+  color:#fff;border:0;
+}
+.hero-card .muted{color:rgba(255,255,255,0.8)}
+.hero-card .pill{background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.25)}
+.hero-progress{height:9px;background:rgba(255,255,255,0.22);border-radius:99px;overflow:hidden;margin:10px 0}
+.hero-bar{height:100%;background:#fff;border-radius:99px;transition:width .25s}
+
+.progress{height:8px;background:#e8eeeb;border-radius:99px;overflow:hidden;margin:10px 0}
+.bar{height:100%;background:var(--primary);border-radius:99px;transition:width .25s}
+
+.pill{
+  display:inline-flex;align-items:center;gap:5px;
+  border-radius:999px;padding:4px 11px;font-size:12px;font-weight:650;
+  background:var(--surface-2);border:1px solid var(--line);color:var(--muted);
+}
+.pill.green{background:var(--primary-soft);color:var(--primary);border-color:#bfe3d4}
+.pill.gold{background:var(--gold-soft);color:var(--gold);border-color:#f0deb4}
+.pill.blue{background:var(--blue-soft);color:var(--blue);border-color:#c8d9fc}
+.pill.warn{background:var(--warn-soft);color:var(--warn);border-color:#f7d7a6}
+.pill.danger{background:var(--danger-soft);color:var(--danger);border-color:#f5c2c2}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border:0;border-radius:12px;background:var(--primary);color:#fff;
+  padding:10px 15px;font:inherit;font-size:13px;font-weight:700;
+  cursor:pointer;min-height:42px;transition:opacity .15s,background .15s;
+}
+.btn:hover{background:var(--primary-dark)}
+.btn.secondary{background:var(--primary-soft);color:var(--primary)}
+.btn.secondary:hover{background:#d1ece0}
+.btn.outline{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.btn.outline:hover{background:var(--surface-2)}
+.btn.danger{background:var(--danger-soft);color:var(--danger)}
+.btn.danger:hover{background:#fbd5d5}
+.btn.sm{padding:6px 11px;font-size:12px;min-height:34px;border-radius:10px}
+
+.field{margin-bottom:10px}
+.field label{display:block;font-size:12px;color:var(--muted);font-weight:650;margin-bottom:4px}
+input,select,textarea{
+  width:100%;border:1px solid #d5ded9;border-radius:12px;
+  padding:10px 12px;font:inherit;font-size:14px;
+  background:#fbfcfb;color:var(--ink);min-height:42px;
+}
+input:focus,select:focus,textarea:focus{
+  outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(20,108,83,0.12);
+  background:#fff;
+}
+textarea{min-height:84px;resize:vertical}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row-nowrap{display:flex;gap:10px;align-items:center}
+.flex-1{flex:1;min-width:0}
+
+.callout{
+  padding:13px 15px;border-radius:var(--radius-sm);
+  background:var(--primary-soft);color:#154a3a;font-size:13px;
+  border:1px solid #c9e6d9;margin-bottom:12px;
+}
+.callout.warn{background:var(--warn-soft);color:#78350f;border-color:#f6d8a8}
+.callout.danger{background:var(--danger-soft);color:#7f1d1d;border-color:#f5c2c2}
+.callout.info{background:var(--blue-soft);color:#1e3a8a;border-color:#c7d8fc}
+
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+th{color:var(--muted);font-weight:700;font-size:12px;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.num{font-weight:750;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+.list-item{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+  padding:12px 0;border-bottom:1px solid var(--line);
+}
+.list-item:last-child{border-bottom:0}
+.check-row{display:flex;align-items:flex-start;gap:10px;cursor:pointer;flex:1}
+.check-row input[type=checkbox]{
+  width:20px;height:20px;min-height:20px;margin-top:2px;
+  accent-color:var(--primary);flex:none;cursor:pointer;
+}
+.done-text{text-decoration:line-through;color:var(--muted)}
+.muted{color:var(--muted);font-size:12px}
+.small{font-size:13px}
+.mt-1{margin-top:8px}.mt-2{margin-top:14px}.mb-1{margin-bottom:8px}.mb-2{margin-bottom:14px}
+
+.accordion-item{border:1px solid var(--line);border-radius:var(--radius-sm);margin-bottom:10px;overflow:hidden;background:var(--surface)}
+.accordion-head{
+  width:100%;text-align:right;background:var(--surface);border:0;
+  padding:14px 16px;font:inherit;font-weight:750;font-size:14px;color:var(--ink);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;
+}
+.accordion-head:hover{background:var(--surface-2)}
+.accordion-body{padding:0 16px 16px;display:none;border-top:1px solid var(--line)}
+.accordion-item.open .accordion-body{display:block;padding-top:14px}
+
+.bottom-nav{
+  display:none;position:fixed;bottom:0;left:0;right:0;z-index:50;
+  background:rgba(255,255,255,0.95);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border-top:1px solid var(--line);
+  padding:6px 4px calc(6px + var(--safe-b));
+}
+.bottom-nav-inner{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.bnav-btn{
+  border:0;background:transparent;color:var(--muted);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  padding:5px 2px;font:inherit;font-size:10px;font-weight:650;cursor:pointer;border-radius:10px;
+}
+.bnav-btn .ico{font-size:18px;line-height:1}
+.bnav-btn.active{color:var(--primary);background:var(--primary-soft)}
+
+.modal-backdrop{
+  position:fixed;inset:0;z-index:100;background:rgba(15,23,20,0.48);
+  display:none;align-items:center;justify-content:center;padding:16px;
+}
+.modal-backdrop.open{display:flex}
+.modal-box{
+  background:var(--surface);border-radius:22px;width:100%;max-width:640px;
+  max-height:90vh;overflow-y:auto;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,0.2);
+}
+.toast{
+  position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-80px);
+  z-index:120;background:#14201c;color:#fff;padding:10px 18px;border-radius:999px;
+  font-size:13px;font-weight:650;box-shadow:0 10px 25px rgba(0,0,0,0.2);
+  transition:transform .22s ease;pointer-events:none;
+}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+@media(max-width:900px){
+  .grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:680px){
+  .desktop-nav{display:none}
+  .bottom-nav{display:block}
+  .grid-2,.grid-3{grid-template-columns:1fr}
+  .card{padding:15px;border-radius:18px}
+}
+@media print{
+  header.topbar,.bottom-nav,.subtabs,.no-print,.btn{display:none!important}
+  body{background:#fff;padding:0}
+  .card,.kpi{box-shadow:none;break-inside:avoid;border-color:#ccc}
+  .view,.subview{display:block!important}
+  .print-hide{display:none!important}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="brand">
+      <div class="brand-badge">ع</div>
+      <div>
+        <div class="brand-title">عُمرة يناير 2027</div>
+        <div class="brand-sub">نظام إدارة الرحلة الشخصي • الأردن ← السعودية</div>
+      </div>
+    </div>
+    <nav class="desktop-nav" id="desktopNav" aria-label="التنقل الرئيسي">
+      <button class="nav-btn active" data-view="overview">الرئيسية</button>
+      <button class="nav-btn" data-view="mytrip">رحلتي</button>
+      <button class="nav-btn" data-view="bookings">الحجوزات</button>
+      <button class="nav-btn" data-view="guide">دليل العمرة</button>
+      <button class="nav-btn" data-view="budget">الميزانية</button>
+      <button class="nav-btn" data-view="tasks">المهام</button>
+      <button class="nav-btn" data-view="more">المزيد</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- 1. OVERVIEW / DASHBOARD -->
+  <section id="view-overview" class="view active"></section>
+
+  <!-- 2. MY TRIP -->
+  <section id="view-mytrip" class="view">
+    <div class="subtabs" id="mytripTabs">
+      <button class="subtab-btn active" data-sub="profile">الملف الشخصي</button>
+      <button class="subtab-btn" data-sub="stages">المراحل الـ 12</button>
+      <button class="subtab-btn" data-sub="itinerary">البرنامج اليومي</button>
+      <button class="subtab-btn" data-sub="packing">حقيبة السفر</button>
+    </div>
+    <div id="sub-profile" class="subview active"></div>
+    <div id="sub-stages" class="subview"></div>
+    <div id="sub-itinerary" class="subview"></div>
+    <div id="sub-packing" class="subview"></div>
+  </section>
+
+  <!-- 3. BOOKINGS -->
+  <section id="view-bookings" class="view">
+    <div class="subtabs" id="bookingsTabs">
+      <button class="subtab-btn active" data-sub="packages">مقارنة الباقات والمكاتب</button>
+      <button class="subtab-btn" data-sub="pkgcheck">قائمة التحقق من الباقة</button>
+      <button class="subtab-btn" data-sub="documents">منظم الوثائق</button>
+    </div>
+    <div id="sub-packages" class="subview active"></div>
+    <div id="sub-pkgcheck" class="subview"></div>
+    <div id="sub-documents" class="subview"></div>
+  </section>
+
+  <!-- 4. UMRAH GUIDE -->
+  <section id="view-guide" class="view">
+    <div class="subtabs" id="guideTabs">
+      <button class="subtab-btn active" data-sub="rituals">دليل المناسك والفقه</button>
+      <button class="subtab-btn" data-sub="duas">مكتبة الأدعية والأذكار</button>
+      <button class="subtab-btn" data-sub="worship">متتبع الصلاة والعبادة</button>
+    </div>
+    <div id="sub-rituals" class="subview active"></div>
+    <div id="sub-duas" class="subview"></div>
+    <div id="sub-worship" class="subview"></div>
+  </section>
+
+  <!-- 5. BUDGET -->
+  <section id="view-budget" class="view">
+    <div class="subtabs" id="budgetTabs">
+      <button class="subtab-btn active" data-sub="finoverview">لوحة الميزانية</button>
+      <button class="subtab-btn" data-sub="ledger">سجل المصروفات</button>
+      <button class="subtab-btn" data-sub="calculators">الحاسبات الذكية</button>
+    </div>
+    <div id="sub-finoverview" class="subview active"></div>
+    <div id="sub-ledger" class="subview"></div>
+    <div id="sub-calculators" class="subview"></div>
+  </section>
+
+  <!-- 6. TASKS -->
+  <section id="view-tasks" class="view"></section>
+
+  <!-- 7. MORE -->
+  <section id="view-more" class="view">
+    <div class="subtabs" id="moreTabs">
+      <button class="subtab-btn active" data-sub="apps">التطبيقات والمواقع</button>
+      <button class="subtab-btn" data-sub="food">الطعام والمطاعم</button>
+      <button class="subtab-btn" data-sub="health">الصحة والسلامة</button>
+      <button class="subtab-btn" data-sub="emergency">مركز الطوارئ</button>
+      <button class="subtab-btn" data-sub="backup">النسخ الاحتياطي والطباعة</button>
+    </div>
+    <div id="sub-apps" class="subview active"></div>
+    <div id="sub-food" class="subview"></div>
+    <div id="sub-health" class="subview"></div>
+    <div id="sub-emergency" class="subview"></div>
+    <div id="sub-backup" class="subview"></div>
+  </section>
+</main>
+
+<nav class="bottom-nav" id="bottomNav" aria-label="التنقل السفلي">
+  <div class="bottom-nav-inner">
+    <button class="bnav-btn active" data-view="overview"><span class="ico">🏠</span><span>الرئيسية</span></button>
+    <button class="bnav-btn" data-view="mytrip"><span class="ico">🧳</span><span>رحلتي</span></button>
+    <button class="bnav-btn" data-view="bookings"><span class="ico">🏢</span><span>الحجوزات</span></button>
+    <button class="bnav-btn" data-view="guide"><span class="ico">🕋</span><span>الدليل</span></button>
+    <button class="bnav-btn" data-view="budget"><span class="ico">💳</span><span>الميزانية</span></button>
+    <button class="bnav-btn" data-view="tasks"><span class="ico">✅</span><span>المهام</span></button>
+    <button class="bnav-btn" data-view="more"><span class="ico">⚙️</span><span>المزيد</span></button>
+  </div>
+</nav>
+
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+  <div class="modal-box" id="modalBox"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+const STORAGE_KEY = 'umrah_personal_os_2027_v3';
+const LEGACY_KEY = 'umrah_premium_2027_v2';
+const VERIFIED_DATE = '2026-12-15';
+
+function uid(){ return 'id_' + Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function num(v){ const x = Number(v); return isFinite(x) && x >= 0 ? x : 0; }
+function fmt(v, d=2){ return (Number(v)||0).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}); }
+function showOrUndecided(v){ return (v && String(v).trim()) ? esc(v) : '<span class="muted">غير محدد بعد</span>'; }
+
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=>el.classList.remove('show'), 2600);
+}
+
+function openModal(html){
+  const bd = document.getElementById('modalBackdrop');
+  document.getElementById('modalBox').innerHTML = html;
+  bd.classList.add('open');
+}
+function closeModal(){
+  document.getElementById('modalBackdrop').classList.remove('open');
+}
+document.getElementById('modalBackdrop').addEventListener('click', e=>{
+  if(e.target.id === 'modalBackdrop') closeModal();
+});
+
+function confirmModal(title, message, onConfirm, danger=true){
+  openModal(`
+    <h2 style="margin-bottom:8px">${esc(title)}</h2>
+    <p class="small muted" style="margin-bottom:16px">${esc(message)}</p>
+    <div class="row" style="justify-content:flex-end">
+      <button class="btn outline" id="mCancel">إلغاء</button>
+      <button class="btn ${danger?'danger':''}" id="mOk">تأكيد</button>
+    </div>
+  `);
+  document.getElementById('mCancel').onclick = closeModal;
+  document.getElementById('mOk').onclick = ()=>{ closeModal(); onConfirm(); };
+}
+
+function copyText(txt){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(()=>toast('تم النسخ إلى الحافظة')).catch(()=>fallbackCopy(txt));
+  } else { fallbackCopy(txt); }
+}
+function fallbackCopy(txt){
+  const ta = document.createElement('textarea');
+  ta.value = txt; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); toast('تم النسخ إلى الحافظة'); }
+  catch(e){ toast('تعذر النسخ التلقائي'); }
+  document.body.removeChild(ta);
+}
+
+/* ================= DEFAULT STATE ================= */
+function getDefaultState(){
+  return {
+    ui: { view:'overview', sub:{ mytrip:'profile', bookings:'packages', guide:'rituals', budget:'finoverview', more:'apps' }, excludePrivateInExport:true },
+    profile: {
+      destination: 'المملكة العربية السعودية',
+      purpose: 'أداء العمرة',
+      plannedPeriod: 'يناير 2027 (بعد امتحانات الفاينل الجامعية)',
+      startCountry: 'الأردن',
+      startCity: 'عمّان',
+      travelerType: 'مسافر منفرد',
+      travelersCount: 1,
+      availableBudgetJod: 140,
+      familySupportStatus: 'غير محدد بعد',
+      passportStatus: 'تم تقديم طلب جواز سفر جديد (قيد الإصدار والاستلام)',
+      passportExpiry: '',
+      visaStatus: 'لم يبدأ بعد',
+      transportPreference: 'باقات الباص السياحي VIP الاقتصادي',
+      roomPreference: 'غرفة رباعية مشتركة (إن توفرت)',
+      durationPreference: 'غير محدد بعد (محتمل 8 أو 12 ليلة)',
+      jeddahTripOption: 'رحلة اختيارية من مكة إلى جدة بقطار الحرمين',
+      selectedAgency: '',
+      selectedPackageName: '',
+      selectedHotelMakkah: '',
+      selectedHotelMadinah: '',
+      departureDate: '',
+      returnDate: '',
+      notes: ''
+    },
+    finance: {
+      sarToJod: 0.1888,
+      usdToJod: 0.7090,
+      personalSavingsJod: 140,
+      currentCashJod: 140,
+      expectedSupportJod: 0,
+      confirmedSupportJod: 0,
+      totalBudgetTargetJod: 0,
+      estimatedPackageJod: 229,
+      foodDays: 9,
+      dailyFoodSar: 40,
+      simSar: 55,
+      trainSar: 120,
+      localTransportSar: 60,
+      dailyMiscSar: 35,
+      gearJod: 12,
+      laundryJod: 5,
+      otherJod: 0,
+      reserveJod: 50,
+      extraFeesJod: 0,
+      expenses: []
+    },
+    packages: [
+      {
+        id: 'pkg_lavida_ref',
+        agencyName: 'La Vida (مثال مرجعي تاريخي)',
+        website: '',
+        phone: '',
+        social: '',
+        departureDate: '',
+        returnDate: '',
+        totalNights: 8,
+        makkahNights: 0,
+        madinahNights: 0,
+        transportType: 'باص',
+        busQuality: 'غير محدد',
+        hotelMakkah: 'غير محدد',
+        hotelMadinah: 'غير محدد',
+        hotelDistance: 'غير محدد',
+        distanceMeters: 9999,
+        roomType: 'رباعية',
+        peoplePerRoom: 4,
+        mealsIncluded: 'غير محدد',
+        visaIncluded: true,
+        insuranceIncluded: false,
+        basePriceJod: 179,
+        additionalFeesJod: 0,
+        cancellationPolicy: 'غير محدد',
+        paymentSchedule: 'غير محدد',
+        includedServices: 'مذكور بالإعلان: 8 ليالٍ — يحتاج تحققًا مكتوبًا',
+        excludedServices: 'غير محدد',
+        notes: 'بيانات تاريخية من إعلان سابق — ليست عرضًا مؤكدًا ليناير 2027.',
+        verificationStatus: 'غير موثّق',
+        sourceLink: '',
+        lastVerified: VERIFIED_DATE,
+        favorite: false,
+        compare: true
+      },
+      {
+        id: 'pkg_daleel_199',
+        agencyName: 'الدليل — 199 (مثال مرجعي تاريخي)',
+        website: '',
+        phone: '',
+        social: '',
+        departureDate: '',
+        returnDate: '',
+        totalNights: 7,
+        makkahNights: 0,
+        madinahNights: 0,
+        transportType: 'باص',
+        busQuality: 'غير محدد',
+        hotelMakkah: 'غير محدد',
+        hotelMadinah: 'غير محدد',
+        hotelDistance: 'غير محدد',
+        distanceMeters: 9999,
+        roomType: 'رباعية',
+        peoplePerRoom: 4,
+        mealsIncluded: 'غير محدد',
+        visaIncluded: true,
+        insuranceIncluded: false,
+        basePriceJod: 199,
+        additionalFeesJod: 0,
+        cancellationPolicy: 'غير محدد',
+        paymentSchedule: 'غير محدد',
+        includedServices: 'مذكور بالإعلان: 7 ليالٍ — تحقق من مبيت المدينة أم زيارة فقط',
+        excludedServices: 'غير محدد',
+        notes: 'بيانات تاريخية من إعلان سابق — ليست عرضًا مؤكدًا ليناير 2027.',
+        verificationStatus: 'غير موثّق',
+        sourceLink: '',
+        lastVerified: VERIFIED_DATE,
+        favorite: false,
+        compare: true
+      },
+      {
+        id: 'pkg_daleel_229',
+        agencyName: 'الدليل — 229 (مثال مرجعي تاريخي)',
+        website: '',
+        phone: '',
+        social: '',
+        departureDate: '',
+        returnDate: '',
+        totalNights: 8,
+        makkahNights: 6,
+        madinahNights: 2,
+        transportType: 'باص',
+        busQuality: 'VIP (وفق الإعلان)',
+        hotelMakkah: 'غير محدد',
+        hotelMadinah: 'غير محدد',
+        hotelDistance: 'غير محدد',
+        distanceMeters: 9999,
+        roomType: 'رباعية',
+        peoplePerRoom: 4,
+        mealsIncluded: 'غير محدد',
+        visaIncluded: true,
+        insuranceIncluded: false,
+        basePriceJod: 229,
+        additionalFeesJod: 0,
+        cancellationPolicy: 'غير محدد',
+        paymentSchedule: 'غير محدد',
+        includedServices: '6 ليالٍ مكة + ليلتان المدينة حسب الإعلان — يحتاج تحققًا مكتوبًا',
+        excludedServices: 'غير محدد',
+        notes: 'بيانات تاريخية من إعلان سابق — ليست عرضًا مؤكدًا ليناير 2027.',
+        verificationStatus: 'غير موثّق',
+        sourceLink: '',
+        lastVerified: VERIFIED_DATE,
+        favorite: true,
+        compare: true
+      }
+    ],
+    packageChecklist: [
+      { id:'pc1', text:'هل المكتب مرخص رسميًا من وزارة السياحة والآثار الأردنية ومعتمد للعمرة؟', done:false },
+      { id:'pc2', text:'هل السعر النهائي للباقة مكتوب بوضوح بالدينار الأردني؟', done:false },
+      { id:'pc3', text:'هل اسم الفندق في مكة والمدينة مؤكد ومثبت كتابةً؟', done:false },
+      { id:'pc4', text:'هل نوع الغرفة (رباعية مشتركة لمسافر منفرد) مؤكد دون رسوم إضافية؟', done:false },
+      { id:'pc5', text:'هل النقل (الأردن–السعودية–الأردن وبين مكة والمدينة) مشمول بالكامل؟', done:false },
+      { id:'pc6', text:'هل تأشيرة العمرة والتأمين الصحي مشمولان في السعر؟', done:false },
+      { id:'pc7', text:'هل تم التأكد من عدم وجود رسوم مخفية (ضرائب، نقل إضافي، مبيت المدينة)؟', done:false },
+      { id:'pc8', text:'هل سياسة الإلغاء والتعديل واضحة ومكتوبة؟', done:false },
+      { id:'pc9', text:'هل يتوفر إيصال دفع رسمي ومختوم عند كل دفعة؟', done:false },
+      { id:'pc10', text:'هل يوجد تأكيد حجز مكتوب (عقد أو فاتورة مفصلة) قبل إتمام الدفع؟', done:false }
+    ],
+    tasks: [
+      { id:'t1', title:'استلام جواز السفر الجديد والتأكد من صلاحيته (أكثر من 6 أشهر)', desc:'متابعة معاملة الجواز المقدمة واستلامه ثم فحص البيانات.', category:'وثائق', deadline:'2026-12-28', priority:'عالية', status:'قيد التنفيذ', stage:1, sourceLink:'', reminder:'تحقق من رسالة الأحوال المدنية', notes:'الطلب مقدم مسبقًا' },
+      { id:'t2', title:'حسم المساهمة المالية من الأهل وتحديد الميزانية النهائية', desc:'تحديد المبلغ المتاح لإغلاق الفجوة التمويلية.', category:'مالية', deadline:'2026-12-30', priority:'عالية', status:'بانتظار التأكيد', stage:1, sourceLink:'', reminder:'', notes:'المتاح حاليًا 140 د.أ' },
+      { id:'t3', title:'جمع 3 عروض مكتوبة وقابلة للمقارنة من مكاتب مرخصة', desc:'مقارنة عروض 8 و12 ليلة شاملة الفنادق والتنقل.', category:'حجوزات', deadline:'2027-01-02', priority:'عالية', status:'لم يبدأ', stage:1, sourceLink:'', reminder:'', notes:'' },
+      { id:'t4', title:'التحقق من ترخيص المكتب وبياناته الرسمية', desc:'التأكد من اعتماد المكتب قبل دفع أي عربون.', category:'حجوزات', deadline:'2027-01-03', priority:'عالية', status:'لم يبدأ', stage:1, sourceLink:'', reminder:'', notes:'' },
+      { id:'t5', title:'تأكيد السعر النهائي شامل التأشيرة والضرائب والرسوم', desc:'تثبيت كل البنود كتابةً.', category:'حجوزات', deadline:'2027-01-04', priority:'عالية', status:'لم يبدأ', stage:2, sourceLink:'', reminder:'', notes:'' },
+      { id:'t6', title:'تثبيت أسماء الفنادق والمسافة الحقيقية عن الحرم وطريقة الوصول', desc:'فحص المسافة على خرائط جوجل.', category:'حجوزات', deadline:'2027-01-04', priority:'عالية', status:'لم يبدأ', stage:2, sourceLink:'', reminder:'', notes:'' },
+      { id:'t7', title:'تأكيد مشاركة الغرفة الرباعية لمسافر منفرد دون رسوم مفاجئة', desc:'التحقق من عدم فرض فرق غرفة مفردة.', category:'حجوزات', deadline:'2027-01-04', priority:'متوسطة', status:'لم يبدأ', stage:2, sourceLink:'', reminder:'', notes:'' },
+      { id:'t8', title:'أخذ تطعيم الحمى الشوكية (ACWY) قبل السفر بـ 10 أيام على الأقل', desc:'شرط إلزامي حسب تعليمات وزارة الصحة السعودية.', category:'صحة', deadline:'2027-01-05', priority:'عالية', status:'لم يبدأ', stage:3, sourceLink:'https://www.moh.gov.sa/en/HealthAwareness/Pilgrims-Health/Documents/Health-Regulations-Umrah-EN.pdf', reminder:'قبل السفر بـ 10 أيام على الأقل', notes:'احتفظ بالشهادة الورقية والرقمية' },
+      { id:'t9', title:'تأكيد صدور التأشيرة وحفظ نسخة PDF ورقية', desc:'التحقق من بيانات التأشيرة عبر منصة تأشيرة السعودية.', category:'وثائق', deadline:'2027-01-10', priority:'عالية', status:'لم يبدأ', stage:3, sourceLink:'https://ksavisa.sa/visa/umrah/details', reminder:'', notes:'' },
+      { id:'t10', title:'تثبيت موعد السفر بعد انتهاء امتحانات الفاينل وتاريخ العودة', desc:'مطابقة جدول الجامعة مع موعد الباص.', category:'تخطيط', deadline:'2027-01-05', priority:'عالية', status:'بانتظار التأكيد', stage:1, sourceLink:'', reminder:'', notes:'يعتمد على جدول الفاينل' },
+      { id:'t11', title:'تنزيل التطبيقات الأساسية (نسك، توكلنا، قطار الحرمين، خرائط Offline)', desc:'تجهيز الهاتف قبل المغادرة.', category:'تقنية', deadline:'2027-01-12', priority:'متوسطة', status:'لم يبدأ', stage:4, sourceLink:'https://www.nusuk.sa/', reminder:'', notes:'' },
+      { id:'t12', title:'تثبيت نقطة التجمع واسم المشرف ورقم الطوارئ', desc:'حفظ الأرقام في الهاتف وعلى بطاقة ورقية.', category:'سفر', deadline:'2027-01-14', priority:'عالية', status:'لم يبدأ', stage:5, sourceLink:'', reminder:'', notes:'' }
+    ],
+    stages: [
+      { id:1, title:'المرحلة 1: قبل الحجز', status:'قيد التنفيذ', deadline:'2027-01-03', notes:'',
+        guide:'1. تحقق من جاهزية الجواز (صلاحية 6 أشهر على الأقل بعد العودة).\n2. احسب أقصى سعر باقة يمكنك تحمله: (المتوفر + الدعم) − (مصروفات السعودية + الاحتياط + التجهيزات).\n3. احتفظ بمبلغ طوارئ لا يقل عن 50 د.أ.\n4. قارن 3 عروض مكتوبة وتأكد من ترخيص المكتب.\n5. اسأل المكتب: هل السعر شامل التأشيرة؟ ما اسم الفندق الدقيق؟ كم المسافة مشيًا؟ هل المدينة مبيت أم زيارة؟ هل هناك رسوم إضافية للمسافر المنفرد؟\n6. اطلب عرض سعر مكتوب ومختوم أو موثق عبر رسالة رسمية.' },
+      { id:2, title:'المرحلة 2: بعد اختيار الباقة', status:'لم يبدأ', deadline:'', notes:'',
+        guide:'1. تأكد من كتابة تفاصيل الفندق والليالي ونوع الغرفة في العقد.\n2. سلّم صورة الجواز والوثائق المطلوبة للمكتب فقط بعد التحقق من الترخيص.\n3. ادفع عبر وسيلة موثقة (إيصال رسمي مختوم أو تحويل بنكي لحساب الشركة) وتجنب الدفع لأفراد مجهولين.\n4. احفظ صورة الإيصال والعقد وتفاصيل جدول الدفعات.\n5. قبل الدفع النهائي: راجع اسمك بالإنجليزية، تواريخ الذهاب والعودة، ومشمولات الباقة.' },
+      { id:3, title:'المرحلة 3: التأشيرة والإجراءات الرسمية', status:'لم يبدأ', deadline:'', notes:'',
+        guide:'• تأشيرة العمرة للمواطنين الأردنيين تصدر عادة عبر وكيل العمرة المعتمد أو منصة نسك/تأشيرة السعودية (ksavisa.sa)، ولا تخلط بينها وبين التأشيرة السياحية.\n• الوثائق المعتادة: جواز سفر ساري المفعول، صورة شخصية حديثة، حجز باقة/سكن ونقل، وتأمين صحي مشمول.\n• تحقق من حالة التأشيرة إلكترونيًا واطبع نسخة ورقية.\n• راجع تطبيق نسك (Nusuk) لإصدار تصريح العمرة وتصريح الروضة الشريفة عند توفر المواعيد.' },
+      { id:4, title:'المرحلة 4: قبل المغادرة', status:'لم يبدأ', deadline:'', notes:'',
+        guide:'• جهّز ملف الوثائق (الجواز، التأشيرة، تذكرة/برنامج الباص، شهادة تطعيم ACWY، بطاقة الهوية).\n• حوّل جزءًا من المال إلى ريال سعودي واحتفظ ببطاقة بنكية مفعّلة دوليًا.\n• فعّل شريحة eSIM أو خطط لشراء شريحة سوا زيارة عند الوصول.\n• حمّل التطبيقات الأساسية وخرائط Offline لمكة والمدينة وجدة.\n• أبلغ الأهل بجدول الرحلة وأرقام المشرف والفندق، وأكمل قائمة الحقيبة.' },
+      { id:5, title:'المرحلة 5: المغادرة من الأردن', status:'لم يبدأ', deadline:'', notes:'',
+        guide:'【أولاً: السفر بالباص السياحي VIP (الخيار الأساسي)】\n• الوصول لنقطة التجمع قبل الموعد بـ 45–60 دقيقة.\n• احتفظ بالجواز والمال والهاتف في حقيبة يد صغيرة معك داخل المقصورة (وليس في مخزن الأمتعة).\n• عند الحدود الأردنية–السعودية (المدورة/العمري): تجهيز الجواز والتأشيرة، التحلي بالصبر أثناء إجراءات الجوازات والجمارك.\n• اعرف توقيت الميقات من المشرف قبل الوصول لتجهيز الإحرام.\n\n【ثانيًا: السفر بالطائرة (في حال تغيير الخيار لاحقًا)】\n• الوصول للمطار قبل الرحلة بـ 3 ساعات.\n• إذا كنت متجهًا لمكة مباشرة عبر مطار جدة: ارتدِ ملابس الإحرام قبل الصعود أو في الطائرة واعقد النية عند محاذاة الميقات.\n• التزم بأوزان الأمتعة المسموحة واحتفظ بالوثائق في حقيبة اليد.' },
+      { id:6, title:'المرحلة 6: الوصول إلى السعودية', status:'لم يبدأ', deadline:'', notes:'',
+        guide:'• طمئن الأهل فور الوصول أو تفعيل الإنترنت.\n• فعّل الشريحة السعودية (STC / Mobily / Zain) أو الـ eSIM.\n• عند الوصول للفندق: تأكد من مطابقة الغرفة والمرافق لما هو متفق عليه.\n• لا تسلّم جواز سفرك إلا لجهة رسمية وبإيصال استلام واضح إذا دعت الضرورة النظامية.\n• احفظ موقع الفندق على خرائط جوجل واحفظ مسار المشي لأقرب باب من أبواب الحرم.' },
+      { id:7, title:'المرحلة 7: أداء العمرة', status:'لم يبدأ', deadline:'', notes:'',
+        guide:'1. الإحرام من الميقات المقرر (النية + التلبية).\n2. دخول المسجد الحرام بالقدم اليمنى ودعاء الدخول.\n3. الطواف 7 أشواط حول الكعبة بدءًا من الحجر الأسود مع استحضار الخشوع.\n4. صلاة ركعتين خلف مقام إبراهيم إن تيسر أو في أي مكان بالحرم، ثم شرب ماء زمزم.\n5. السعي 7 أشواط بين الصفا والمروة (يبدأ بالصفا وينتهي بالمروة).\n6. الحلق أو التقصير للرجل (والتقصير قدر أنملة للمرأة)، وبذلك تتحلل وتكتمل عمرتك.' },
+      { id:8, title:'المرحلة 8: الإقامة في مكة', status:'لم يبدأ', deadline:'', notes:'',
+        guide:'• نظم يومك حول الصلوات الخمس في الحرم مع تخصيص وقت للراحة والنوم الكافي.\n• أكثر من شرب الماء وتناول وجبات متوازنة واقتصادية.\n• انتبه لميزانيتك اليومية وسجل كل مصروف أولًا بأول في التطبيق.\n• استخدم خدمات الغسيل القريبة أو غسيل الفندق حسب التكلفة.' },
+      { id:9, title:'المرحلة 9: السفر إلى المدينة المنورة', status:'لم يبدأ', deadline:'', notes:'',
+        guide:'• تأكد من موعد انطلاق الباص مع المشرف (أو احجز قطار الحرمين إذا اخترت التنقل بالقطار).\n• عند الوصول للفندق بالمدينة: تأكد من الغرفة وموقع المسجد النبوي.\n• احجز تصريح الروضة الشريفة مسبقًا عبر تطبيق نسك والتزم بالموعد المحدد.\n• زر مسجد قباء (متوضئًا) وشهداء أحد وفق خطة متزنة دون إرهاق.' },
+      { id:10, title:'المرحلة 10: رحلة جدة الاختيارية (قطار الحرمين)', status:'لم يبدأ', deadline:'', notes:'',
+        guide:'• تأكد أولًا من عدم تعارض اليوم مع برنامج المجموعة.\n• احجز تذكرة قطار الحرمين عبر الموقع الرسمي (sar.hhr.sa) أو تطبيق HHR Train: من محطة مكة إلى محطة جدة السليمانية (المسافة 77 كم تقريبًا).\n• التزم بسياسة الأمتعة (حقيبة حتى 25 كجم + حقيبة يد).\n• في جدة: استخدم كريم أو أوبر للتنقل (مثلاً: جدة التاريخية "البلد" + الكورنيش).\n• احجز قطار العودة بوقت مبكر واترك هامشًا آمنًا ولا تعتمد على آخر رحلة يومية.' },
+      { id:11, title:'المرحلة 11: العودة إلى الأردن', status:'لم يبدأ', deadline:'', notes:'',
+        guide:'• تأكد من موعد ومكان تجمع الحافلة قبل السفر بيوم.\n• افحص الغرفة والخزنة جيدًا (الشواحن، الجواز، الأدوية، الهدايا).\n• تأكد من شحن حقيبتك في الحافلة أو وزنها في المطار (وماء زمزم المعبأ رسميًا وفق التعليمات).\n• احتفظ بما تبقى من الريالات السعودية لتحويلها لاحقًا أو ادخارها، وأبلغ الأهل بالانطلاق والوصول.' },
+      { id:12, title:'المرحلة 12: بعد العودة للوطن', status:'لم يبدأ', deadline:'', notes:'',
+        guide:'• راجع سجل المصروفات النهائي وقارن التقديرات بالواقع.\n• دوّن ملخصًا شخصيًا للرحلة والدروس المستفادة للمرات القادمة.\n• نظّم الصور والوثائق والإيصالات واحتفظ بنسخة احتياطية من بياناتك.' }
+    ],
+    itinerary: [
+      { id:'d1', dayNum:1, date:'', city:'أيام السفر', hotel:'في الطريق', prayer:'جمع وقصر للمسافر وفق الضوابط الشرعية', activities:'الانطلاق من عمّان بالباص، عبور الحدود، التجهز للإحرام عند الميقات', transport:'باص VIP', meals:'وجبات خفيفة للطريق', budgetJod:10, notes:'نموذج مقترح قابل للتعديل', done:false },
+      { id:'d2', dayNum:2, date:'', city:'مكة', hotel:'غير محدد بعد', prayer:'الصلوات الخمس في المسجد الحرام', activities:'الوصول، تسكين الفندق، راحة، أداء مناسك العمرة', transport:'مشي / باص المجموعة', meals:'فطور + غداء اقتصادي', budgetJod:8, notes:'نموذج مقترح قابل للتعديل', done:false },
+      { id:'d3', dayNum:3, date:'', city:'مكة', hotel:'غير محدد بعد', prayer:'الصلوات الخمس في الحرم', activities:'عبادة، قراءة قرآن، طواف نافلة، راحة', transport:'مشي', meals:'وجبات يومية', budgetJod:8, notes:'نموذج مقترح قابل للتعديل', done:false },
+      { id:'d4', dayNum:4, date:'', city:'جدة', hotel:'رحلة نهارية (اختياري)', prayer:'في المساجد القريبة أو الحرم', activities:'رحلة اختيارية إلى جدة بقطار الحرمين (البلد التاريخية / الكورنيش) والعودة مساءً', transport:'قطار الحرمين + كريم/أوبر', meals:'غداء في جدة', budgetJod:30, notes:'يُنفذ فقط إذا ناسب برنامج المجموعة', done:false },
+      { id:'d5', dayNum:5, date:'', city:'المدينة', hotel:'غير محدد بعد', prayer:'الصلوات الخمس في المسجد النبوي', activities:'الانتقال إلى المدينة المنورة، السلام على النبي ﷺ، زيارة الروضة حسب تصريح نسك', transport:'باص المجموعة', meals:'وجبات يومية', budgetJod:8, notes:'نموذج مقترح قابل للتعديل', done:false }
+    ],
+    packing: [
+      { id:'pk1', cat:'الوثائق', name:'جواز السفر الأصلي', qty:1, priority:'عالية', priceJod:0, packed:false },
+      { id:'pk2', cat:'الوثائق', name:'نسخة التأشيرة المطبوعة + PDF', qty:2, priority:'عالية', priceJod:0, packed:false },
+      { id:'pk3', cat:'الوثائق', name:'تذاكر السفر / تأكيد الباقة والفندق', qty:1, priority:'عالية', priceJod:0, packed:false },
+      { id:'pk4', cat:'الوثائق', name:'بطاقة الهوية الشخصية + أرقام الطوارئ مكتوبة', qty:1, priority:'عالية', priceJod:0, packed:false },
+      { id:'pk5', cat:'الإحرام والعبادة', name:'ملابس إحرام (قطعتان)', qty:1, priority:'عالية', priceJod:8, packed:false },
+      { id:'pk6', cat:'الإحرام والعبادة', name:'حزام إحرام / حافظة آمنة', qty:1, priority:'عالية', priceJod:4, packed:false },
+      { id:'pk7', cat:'الإحرام والعبادة', name:'سجادة صلاة خفيفة ومصحف صغير', qty:1, priority:'متوسطة', priceJod:0, packed:false },
+      { id:'pk8', cat:'الملابس', name:'ملابس يومية محتشمة ومريحة + ملابس داخلية', qty:5, priority:'عالية', priceJod:0, packed:false },
+      { id:'pk9', cat:'الملابس', name:'جوارب + جاكيت خفيف لليل والطريق + ملابس نوم', qty:3, priority:'متوسطة', priceJod:0, packed:false },
+      { id:'pk10', cat:'الملابس', name:'حذاء مشي مريح + شبشب سهل الخلع + كيس للأحذية', qty:2, priority:'عالية', priceJod:0, packed:false },
+      { id:'pk11', cat:'العناية الشخصية', name:'فرشاة ومعجون أسنان + منشفة صغيرة', qty:1, priority:'عالية', priceJod:0, packed:false },
+      { id:'pk12', cat:'العناية الشخصية', name:'صابون وشامبو ومزيل عرق ومرطب غير معطر للإحرام', qty:1, priority:'عالية', priceJod:5, packed:false },
+      { id:'pk13', cat:'العناية الشخصية', name:'مناديل ورقية ومبللة + قصافة أظافر (تُستخدم قبل الإحرام)', qty:2, priority:'متوسطة', priceJod:0, packed:false },
+      { id:'pk14', cat:'الصحة', name:'أدوية شخصية بوصفاتها وعبواتها الأصلية', qty:1, priority:'عالية', priceJod:0, packed:false },
+      { id:'pk15', cat:'الصحة', name:'إسعافات أولية (مسكن، لاصقات جروح، شهادة التطعيم)', qty:1, priority:'عالية', priceJod:3, packed:false },
+      { id:'pk16', cat:'الإلكترونيات', name:'هاتف + شاحن + كابل إضافي + سماعات', qty:1, priority:'عالية', priceJod:0, packed:false },
+      { id:'pk17', cat:'الإلكترونيات', name:'باور بانك مشحون + محول كهرباء ثلاثي (Type G في السعودية)', qty:1, priority:'عالية', priceJod:0, packed:false },
+      { id:'pk18', cat:'المال', name:'نقد (ريال سعودي + دينار أردني) + بطاقة بنكية + احتياط طوارئ', qty:1, priority:'عالية', priceJod:0, packed:false }
+    ],
+    documents: [
+      { id:'doc1', type:'جواز السفر', title:'طلب جواز السفر الأردني الجديد', status:'قيد الإصدار', refCode:'', link:'', notes:'يُرجى تحديث رقم الجواز وتاريخ الانتهاء فور الاستلام', privateDoc:true },
+      { id:'doc2', type:'التأشيرة', title:'تأشيرة العمرة الإلكترونية', status:'غير صادرة بعد', refCode:'', link:'https://ksavisa.sa/visa/umrah/details', notes:'تُرفع بعد الحجز مع المكتب', privateDoc:true },
+      { id:'doc3', type:'شهادة صحية', title:'شهادة تطعيم الحمى الشوكية ACWY', status:'لم تبدأ', refCode:'', link:'', notes:'مطلوبة قبل الوصول بـ 10 أيام على الأقل', privateDoc:true }
+    ],
+    duas: [
+      { id:'dua1', cat:'التلبية', text:'لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ، لَبَّيْكَ لَا شَرِيكَ لَكَ لَبَّيْكَ، إِنَّ الْحَمْدَ وَالنِّعْمَةَ لَكَ وَالْمُلْكَ، لَا شَرِيكَ لَكَ.', meaning:'إجابةً لك يا الله مرة بعد مرة، لا شريك لك في ألوهيتك وملكك، فلك الحمد كله والنعمة كلها والملك كله.', source:'صحيح البخاري ومسلم', ref:'البخاري (1549)، مسلم (1184)', auth:'متفق عليه', fav:true },
+      { id:'dua2', cat:'الطواف والسعي', text:'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ.', meaning:'دعاء جامع لخيري الدنيا والآخرة والنجاة من النار، كان النبي ﷺ يختم به بين الركن اليماني والحجر الأسود.', source:'القرآن الكريم / سنن أبي داود', ref:'سورة البقرة: 201، أبو داود (1892)', auth:'قرآن كريم / حديث حسن', fav:true },
+      { id:'dua3', cat:'دخول المسجد', text:'أَعُوذُ بِاللَّهِ الْعَظِيمِ، وَبِوَجْهِهِ الْكَرِيمِ، وَسُلْطَانِهِ الْقَدِيمِ، مِنَ الشَّيْطَانِ الرَّجِيمِ. بِسْمِ اللَّهِ، وَالصَّلَاةُ وَالسَّلَامُ عَلَى رَسُولِ اللَّهِ، اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ.', meaning:'الاستعاذة بالله عند دخول بيته وطلب فتح أبواب رحمته، مع الدخول بالقدم اليمنى.', source:'صحيح مسلم وأبو داود', ref:'مسلم (713)، أبو داود (466)', auth:'صحيح', fav:true },
+      { id:'dua4', cat:'الخروج من المسجد', text:'بِسْمِ اللَّهِ، وَالصَّلَاةُ وَالسَّلَامُ عَلَى رَسُولِ اللَّهِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ، اللَّهُمَّ اعْصِمْنِي مِنَ الشَّيْطَانِ الرَّجِيمِ.', meaning:'طلب الرزق والفضل من الله والحفظ من الشيطان عند الخروج بالقدم اليسرى.', source:'صحيح مسلم وابن ماجه', ref:'مسلم (713)، ابن ماجه (773)', auth:'صحيح', fav:false },
+      { id:'dua5', cat:'السفر', text:'سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ، اللَّهُمَّ إِنَّا نَسْأَلُكَ فِي سَفَرِنَا هَذَا الْبِرَّ وَالتَّقْوَى، وَمِنَ الْعَمَلِ مَا تَرْضَى، اللَّهُمَّ هَوِّنْ عَلَيْنَا سَفَرَنَا هَذَا وَاطْوِ عَنَّا بُعْدَهُ.', meaning:'تنزيه الله على تسخير المركوب وطلب التوفيق والبر وتيسير السفر.', source:'صحيح مسلم', ref:'مسلم (1342)', auth:'صحيح', fav:true },
+      { id:'dua6', cat:'الاستغفار', text:'اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ.', meaning:'سيد الاستغفار: إقرار بربوبية الله ونعمه واعتراف بالذنب وطلب المغفرة.', source:'صحيح البخاري', ref:'البخاري (6306)', auth:'صحيح', fav:true },
+      { id:'dua7', cat:'الوالدين والأهل', text:'رَّبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا، رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ وَاجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا.', meaning:'الدعاء للوالدين بالرحمة وللأهل بالصلاح والهداية.', source:'القرآن الكريم', ref:'الإسراء: 24، الفرقان: 74', auth:'قرآن كريم', fav:false },
+      { id:'dua8', cat:'التوفيق والهداية', text:'اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى وَالتُّقَى وَالْعَفَافَ وَالْغِنَى.', meaning:'طلب الهداية للحق والتقوى والعفاف عن الحرام وغنى النفس.', source:'صحيح مسلم', ref:'مسلم (2721)', auth:'صحيح', fav:false },
+      { id:'dua9', cat:'أذكار الصباح والمساء', text:'بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ (ثلاث مرات).', meaning:'حصن يومي للمسلم من كل أذى بإذن الله.', source:'سنن أبي داود والترمذي', ref:'أبو داود (5088)، الترمذي (3388)', auth:'صحيح', fav:true },
+      { id:'dua10', cat:'أذكار الصباح والمساء', text:'حَسْبِيَ اللَّهُ لَا إِلَهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ (سبع مرات).', meaning:'تفويض الأمر لله والكفاية به في أمور الدنيا والآخرة.', source:'سنن أبي داود', ref:'أبو داود (5081) موقوفًا وله حكم الرفع', auth:'صحيح', fav:false }
+    ],
+    religiousNotes: '',
+    worship: {
+      city: 'مكة المكرمة',
+      method: 'أم القرى',
+      customLat: 21.4225,
+      customLng: 39.8262,
+      dailyQuranGoalPages: 10,
+      customGoalsText: 'المحافظة على السنن الرواتب، قراءة حزب يوميًا، أذكار الصباح والمساء',
+      logs: {}
+    },
+    restaurants: [
+      { id:'r1', cat:'أكل اقتصادي', name:'مطاعم الوجبات السريعة في أبراج البيت / جبل عمر (تقديري)', location:'محيط المسجد الحرام - مكة', mapUrl:'https://maps.google.com/?q=Abraj+Al+Bait+Makkah', estPriceSar:'20 - 35 ريال', hours:'تقديري: معظمها مفتوح على مدار الساعة أو حتى منتصف الليل (يحتاج تحقق)', foodType:'وجبات سريعة / دجاج / رز', rating:'تقديري', verifiedDate:VERIFIED_DATE, notes:'أمثلة عامة في مجمعات الحرم — تأكد من السعر وساعات العمل عند الوصول' },
+      { id:'r2', cat:'سوبرماركت', name:'بن داود (BinDawood) - أبراج البيت / مكة', location:'مجمع أبراج البيت أو جبل عمر - مكة', mapUrl:'https://maps.google.com/?q=BinDawood+Makkah', estPriceSar:'10 - 30 ريال لاحتياجات اليوم', hours:'تقديري: يعمل ساعات طويلة يوميًا (يحتاج تحقق)', foodType:'سوبرماركت ومخبوزات ومياه', rating:'موصى به للتوفير', verifiedDate:VERIFIED_DATE, notes:'مناسب لشراء الماء والفواكه والسناكات بتكلفة أوفر من المطاعم' },
+      { id:'r3', cat:'أكل سعودي محلي', name:'مطاعم الرز البخاري والشواية الشعبية (خارج الصالة المركزية)', location:'شوارع أجياد / العزيزية / قرب المسجد النبوي', mapUrl:'https://maps.google.com/?q=Bukhari+Restaurant+Makkah', estPriceSar:'18 - 30 ريال', hours:'تقديري: 11 صباحًا – 12 منتصف الليل (يحتاج تحقق)', foodType:'أكل محلي اقتصادي ومشبع', rating:'اقتصادي', verifiedDate:VERIFIED_DATE, notes:'كلما ابتعدت بضع دقائق عن صحن الحرم المباشر انخفضت الأسعار بشكل ملحوظ' }
+    ],
+    healthReqs: [
+      { id:'h1', title:'تطعيم الحمى الشوكية (Meningococcal ACWY)', status:'إلزامي', desc:'تلقّي لقاح ACWY الرباعي المقترن (صالح 5 سنوات) أو عديد السكاريد (صالح 3 سنوات) قبل الوصول بـ 10 أيام على الأقل، وفق وثيقة الاشتراطات الصحية السعودية 1447هـ / 2026.', source:'https://www.moh.gov.sa/en/HealthAwareness/Pilgrims-Health/Documents/Health-Regulations-Umrah-EN.pdf', verifiedDate:VERIFIED_DATE, deadline:'2027-01-05', done:false, notes:'تحقق من توافره في مديريات الصحة الأردنية أو المراكز المعتمدة قبل السفر بأسبوعين.' },
+      { id:'h2', title:'الإنفلونزا الموسمية وتحديثات كوفيد-19', status:'موصى به', desc:'توصي وزارة الصحة السعودية بتلقي لقاح الإنفلونزا الموسمية للموسم الحالي خاصة مع السفر في يناير وتجمعات المعتمرين.', source:'https://www.moh.gov.sa/en/HealthAwareness/Pilgrims-Health/Documents/Health-Regulations-Umrah-EN.pdf', verifiedDate:VERIFIED_DATE, deadline:'2027-01-05', done:false, notes:'' },
+      { id:'h3', title:'التأمين الطبي الشامل ضمن التأشيرة', status:'إلزامي', desc:'التأمين الصحي يغطي الحالات الطارئة داخل المملكة؛ تأكد من استلام وثيقة التأمين مع التأشيرة وحفظ رقم الطوارئ.', source:'https://ksavisa.sa/visa/umrah/details', verifiedDate:VERIFIED_DATE, deadline:'2027-01-10', done:false, notes:'' },
+      { id:'h4', title:'حفظ الأدوية الشخصية مع الوصفة الطبية', status:'موصى به', desc:'إبقاء الأدوية في عبواتها الأصلية مع وصفة طبية حديثة عند السفر عبر الحدود.', source:'', verifiedDate:VERIFIED_DATE, deadline:'2027-01-12', done:false, notes:'' },
+      { id:'h5', title:'الوقاية من الإجهاد والزحام والترطيب', status:'موصى به', desc:'شرب كميات كافية من الماء، ارتداء كمامة في الأماكن المزدحمة، وتجنب المشي المتواصل دون راحة.', source:'', verifiedDate:VERIFIED_DATE, deadline:'', done:false, notes:'' }
+    ],
+    emergencyContacts: {
+      familyName: 'غير محدد بعد',
+      familyPhone: 'غير محدد بعد',
+      hotelName: 'غير محدد بعد',
+      hotelPhone: 'غير محدد بعد',
+      agencyName: 'غير محدد بعد',
+      agencyPhone: 'غير محدد بعد',
+      insuranceCompany: 'غير محدد بعد',
+      insurancePhone: 'غير محدد بعد',
+      bloodType: 'غير محدد بعد',
+      allergies: 'لا يوجد / غير محدد'
+    },
+    apps: [
+      { id:'app1', cat:'خدمات سعودية رسمية', name:'تطبيق نُسُك (Nusuk)', website:'https://www.nusuk.sa/', ios:'https://apps.apple.com/us/app/nusuk-%D9%86%D8%B3%D9%83/id6469515422', android:'https://play.google.com/store/apps/details?id=com.moh.nusukapp', purpose:'المنصة الرسمية لوزارة الحج والعمرة: حجز تصاريح العمرة وزيارة الروضة الشريفة.', reqLevel:'إلزامي', whenInstall:'في الأردن قبل السفر بأسبوعين', whenUse:'قبل السفر وأثناء التواجد في مكة والمدينة', registration:'رقم الجواز، رقم التأشيرة، البريد الإلكتروني، وتاريخ الميلاد', docs:'الجواز + التأشيرة', steps:'1. حمّل التطبيق من المتجر الرسمي.\n2. اختر تسجيل حساب جديد > زائر/معتمر.\n3. أدخل رقم التأشيرة والجواز.\n4. احجز تصريح العمرة وتصريح الروضة عند فتح المواعيد.', warnings:'لا تدفع لأي شخص أو موقع غير رسمي مقابل تصريح الروضة؛ التصاريح مجانية.', mistakes:'تأخير التسجيل حتى الوصول للمدينة فتضيع مواعيد الروضة.', worksIn:'الأردن والسعودية', internet:'نعم (يمكن حفظ لقطة شاشة للتصريح)', fees:'مجاني' },
+      { id:'app2', cat:'خدمات سعودية رسمية', name:'منصة تأشيرة السعودية (KSA Visa)', website:'https://ksavisa.sa/visa/umrah/details', ios:'', android:'', purpose:'التحقق من حالة تأشيرة العمرة ومتطلبات الدخول والتأمين الطبي.', reqLevel:'إلزامي', whenInstall:'موقع إلكتروني — يُراجع قبل الحجز وبعده', whenUse:'عند التقديم والتحقق من صدور التأشيرة', registration:'لا يلزم إنشاء حساب للاستعلام فقط برقم الطلب/الجواز', docs:'رقم الجواز ورقم طلب التأشيرة', steps:'1. افتح ksavisa.sa.\n2. اختر الاستعلام عن حالة التأشيرة.\n3. أدخل البيانات وتأكد من مطابقة الاسم وتواريخ الصلاحية.', warnings:'تأكد من التمييز بين تأشيرة العمرة والتأشيرة السياحية.', mistakes:'عدم مراجعة مطابقة الاسم الإنجليزي مع الجواز.', worksIn:'الأردن والسعودية', internet:'نعم', fees:'مشمولة عادة في باقة العمرة أو حسب الرسوم الرسمية' },
+      { id:'app3', cat:'خدمات سعودية رسمية', name:'تطبيق توكلنا (Tawakkalna)', website:'https://ta.sdaia.gov.sa/home', ios:'https://apps.apple.com/sa/app/tawakkalna/id1613539452', android:'https://play.google.com/store/apps/details?id=sa.gov.nic.twkhayat', purpose:'المحفظة الرقمية الرسمية للهوية والوثائق والتصاريح داخل السعودية.', reqLevel:'موصى به', whenInstall:'قبل السفر أو فور الوصول', whenUse:'طوال الإقامة في السعودية لإبراز الهوية الرقمية للزائر', registration:'اختيار (زائر / مقيم خليجي) وإدخال الجواز وتاريخ الميلاد ورقم الجوال', docs:'الجواز + رقم الجوال', steps:'1. نزّل التطبيق الرسمي التابع لـ SDAIA.\n2. اختر تسجيل زائر.\n3. فعّل رمز التحقق واحفظ هويتك الرقمية.', warnings:'تأكد أن الناشر هو SDAIA (National Information Center).', mistakes:'استخدام رقم غير متاح لاستلام رمز التفعيل.', worksIn:'الأردن والسعودية', internet:'نعم', fees:'مجاني' },
+      { id:'app4', cat:'النقل والمواصلات', name:'قطار الحرمين السريع (HHR Train)', website:'https://sar.hhr.sa/', ios:'https://apps.apple.com/us/app/hhr-train/id1533264335', android:'', purpose:'حجز تذاكر القطار السريع بين مكة وجدة والمدينة.', reqLevel:'موصى به', whenInstall:'قبل السفر أو قبل رحلة جدة بأيام', whenUse:'عند التخطيط ليوم جدة أو التنقل بين مكة والمدينة بالقطار', registration:'البريد الإلكتروني ورقم الجوال وبيانات الجواز عند الحجز', docs:'الجواز + بطاقة دفع دولية (Visa/Mastercard)', steps:'1. اختر محطة الانطلاق (مكة) والوصول (جدة السليمانية - 77 كم).\n2. اختر الدرجة (اقتصادية أو أعمال).\n3. ادفع واحفظ رمز QR للتذكرة.\n4. التزم بوزن الحقيبة (25 كجم بحد أقصى + حقيبة يد).', warnings:'يُمنع التعديل أو الإلغاء قبل الرحلة بأقل من 20 دقيقة. التذاكر الاقتصادية تخضع لرسوم تعديل 10%-20%.', mistakes:'حجز آخر رحلة عودة مساءً دون هامش أمان.', worksIn:'الأردن والسعودية', internet:'نعم للحجز', fees:'حسب المسار والدرجة' },
+      { id:'app5', cat:'النقل والمواصلات', name:'كريم (Careem)', website:'https://www.careem.com/en-sa/', ios:'https://apps.apple.com/us/app/careem-rides-food-grocery/id592978487', android:'https://play.google.com/store/apps/details?id=com.careem.acma', purpose:'حجز سيارات الأجرة داخل مكة وجدة والمدينة بتسعيرة واضحة مسبقًا.', reqLevel:'موصى به', whenInstall:'في الأردن (يعمل في البلدين بنفس الحساب)', whenUse:'للتنقل من محطة القطار أو داخل جدة ومكة', registration:'رقم الجوال', docs:'لا يتطلب وثائق', steps:'1. حدد نقطة الانطلاق والوصول.\n2. اختر الفئة (Go Budget / Go).\n3. اختر الدفع نقدًا أو بالبطاقة.', warnings:'تحقق من نقطة الالتقاء الدقيقة حول الحرم بسبب الإغلاقات المرورية.', mistakes:'طلب سيارة في منطقة مشاة مغلقة وقت الصلاة.', worksIn:'الأردن والسعودية', internet:'نعم', fees:'حسب المشوار' },
+      { id:'app6', cat:'النقل والمواصلات', name:'سابتكو (SAPTCO)', website:'https://saptco.com.sa/en', ios:'https://apps.apple.com/sa/app/saptco/id1074204412', android:'', purpose:'معرفة مواعيد وحجز حافلات النقل العام بين المدن السعودية إذا لم تستخدم حافلة المكتب.', reqLevel:'اختياري', whenInstall:'عند الحاجة لتنقل إضافي بالباص', whenUse:'بين المدن السعودية', registration:'حساب مستخدم + رقم جواز', docs:'الجواز', steps:'1. اختر المسار والتاريخ.\n2. احجز المقعد إلكترونيًا.', warnings:'للمعتمرين ضمن مجموعة، المكتب يغطي النقل بين مكة والمدينة.', mistakes:'حجز باص مستقل يتعارض مع توقيت المجموعة.', worksIn:'الأردن والسعودية', internet:'نعم', fees:'حسب المسار' },
+      { id:'app7', cat:'الملاحة والخرائط', name:'خرائط جوجل (Google Maps + Offline)', website:'https://maps.google.com', ios:'https://apps.apple.com/us/app/google-maps/id585027354', android:'https://play.google.com/store/apps/details?id=com.google.android.apps.maps', purpose:'تحديد موقع الفندق، مداخل الحرم، محطات القطار والباصات، والمطاعم.', reqLevel:'إلزامي', whenInstall:'موجود على الهاتف — حمّل الخرائط Offline في الأردن', whenUse:'يوميًا في مكة والمدينة وجدة', registration:'حساب جوجل', docs:'لا يوجد', steps:'1. افتح خرائط جوجل في عمّان.\n2. ابحث عن مكة، المدينة، جدة.\n3. اضغط تنزيل خريطة بلا اتصال (Download Offline Map).\n4. احفظ دبوس الفندق فور الوصول.', warnings:'داخل ساحات الحرم قد يتأثر GPS قليلًا، انتبه لأسماء وأرقام الأبواب.', mistakes:'نسيان تنزيل الخريطة Offline والاعتماد على الإنترنت فقط.', worksIn:'الأردن والسعودية', internet:'يعمل Offline للخرائط المحفوظة', fees:'مجاني' },
+      { id:'app8', cat:'المال والاتصالات', name:'باقات الزوار (STC سوا زيارة / Zain eSIM)', website:'https://www.stc.com.sa/ar/personal/mobile/packages/sawa-ziyara.html', ios:'https://apps.apple.com/us/app/mystc-ksa/id458585852', android:'', purpose:'الحصول على إنترنت واتصالات داخل السعودية بأسعار مناسبة (بديل أوفر من التجوال).', reqLevel:'موصى به', whenInstall:'تُشترى eSIM قبل السفر أو شريحة فعلية عند الوصول', whenUse:'طوال الرحلة للإنترنت والتواصل مع الأهل', registration:'الجواز ورقم التأشيرة للتحقق عند التفعيل', docs:'الجواز + التأشيرة', steps:'1. تأكد أن الآيفون يدعم eSIM ومفتوح الشبكة.\n2. قارن باقات سوا زيارة (مثلاً باقة 47 بـ 21GB وصلاحية أسبوعين ~55 ريال شاملة الضريبة).\n3. فعّل الشريحة عبر QR Code أو من فرع STC/زين.', warnings:'لا تشترِ شرائح من باعة غير مرخصين في الشوارع.', mistakes:'تفعيل تجوال الخط الأردني بالخطأ واستنزاف الرصيد.', worksIn:'السعودية', internet:'لتفعيل eSIM عبر Wi-Fi', fees:'حسب الباقة (تقريبًا 55–75 ريال لأسبوعين–ثلاثة)' },
+      { id:'app9', cat:'العبادة واليوميات', name:'مصحف المدينة المنورة + الأذكار', website:'https://madinaquran.com/', ios:'https://apps.apple.com/us/app/%D9%85%D8%B5%D8%AD%D9%81-%D8%A7%D9%84%D9%85%D8%AF%D9%8A%D9%86%D8%A9-%D8%A7%D9%84%D9%82%D8%B1%D8%A7%D9%86-%D8%A7%D9%84%D9%83%D8%B1%D9%8A%D9%85/id1171085682', android:'https://play.google.com/store/apps/details?id=com.madarsoft.quran', purpose:'قراءة القرآن الكريم والأذكار اليومية بلا إنترنت وبدون إعلانات.', reqLevel:'موصى به', whenInstall:'في الأردن قبل السفر', whenUse:'يوميًا في الحرمين', registration:'لا يتطلب حسابًا', docs:'لا يوجد', steps:'1. حمّل التطبيق في الأردن.\n2. تأكد من فتحه مرة واحدة لتنزيل الصفحات محليًا.', warnings:'اخفض سطوع الشاشة في الحرم احترامًا للخشوع.', mistakes:'الاعتماد على تطبيقات مليئة بالإعلانات أثناء الصلاة والذكر.', worksIn:'الأردن والسعودية', internet:'يعمل بدون إنترنت', fees:'مجاني' }
+    ]
+  };
+}
+
+let state = loadState();
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const parsed = JSON.parse(raw);
+      return mergeDefaults(getDefaultState(), parsed);
+    }
+    const legRaw = localStorage.getItem(LEGACY_KEY);
+    if(legRaw){
+      const leg = JSON.parse(legRaw);
+      const def = getDefaultState();
+      if(leg.fields){
+        if(leg.fields.cash != null) { def.finance.currentCashJod = num(leg.fields.cash); def.profile.availableBudgetJod = num(leg.fields.cash); }
+        if(leg.fields.package != null) def.finance.estimatedPackageJod = num(leg.fields.package);
+        if(leg.fields.support != null) def.finance.expectedSupportJod = num(leg.fields.support);
+        if(leg.fields.rate != null) def.finance.sarToJod = Number(leg.fields.rate) || 0.1888;
+        if(leg.fields.notes) def.profile.notes = leg.fields.notes;
+      }
+      if(Array.isArray(leg.expenses)){
+        def.finance.expenses = leg.expenses.map(e=>({
+          id: uid(), name: e.name || 'مصروف', category: 'أخرى',
+          amount: num(e.amount), currency: e.currency || 'SAR',
+          rateUsed: e.currency === 'SAR' ? def.finance.sarToJod : 1,
+          date: VERIFIED_DATE, paymentMethod: 'نقدًا', paid: true, notes: 'منقول من النسخة السابقة'
+        }));
+      }
+      return def;
+    }
+  }catch(e){}
+  return getDefaultState();
+}
+
+function mergeDefaults(def, saved){
+  const out = Object.assign({}, def, saved);
+  out.ui = Object.assign({}, def.ui, saved.ui || {});
+  out.ui.sub = Object.assign({}, def.ui.sub, (saved.ui && saved.ui.sub) || {});
+  out.profile = Object.assign({}, def.profile, saved.profile || {});
+  out.finance = Object.assign({}, def.finance, saved.finance || {});
+  out.worship = Object.assign({}, def.worship, saved.worship || {});
+  out.emergencyContacts = Object.assign({}, def.emergencyContacts, saved.emergencyContacts || {});
+  return out;
+}
+
+function saveState(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  catch(e){ toast('تنبيه: تعذر الحفظ في المتصفح (قد تكون المساحة ممتلئة)'); }
+}
+
+/* ================= COMPUTED METRICS ================= */
+function getFinMetrics(){
+  const f = state.finance;
+  const rateSar = Number(f.sarToJod) || 0.1888;
+  const rateUsd = Number(f.usdToJod) || 0.7090;
+  const sarEstimated = (num(f.foodDays) * num(f.dailyFoodSar)) + num(f.simSar) + num(f.trainSar) + num(f.localTransportSar) + num(f.dailyMiscSar);
+  const sarEstimatedJod = sarEstimated * rateSar;
+  const pkgJod = num(f.estimatedPackageJod);
+  const localExtrasJod = num(f.gearJod) + num(f.laundryJod) + num(f.otherJod) + num(f.reserveJod) + num(f.extraFeesJod);
+  const estimatedTotalJod = pkgJod + sarEstimatedJod + localExtrasJod;
+
+  const cashJod = num(f.currentCashJod);
+  const confirmedSupport = num(f.confirmedSupportJod);
+  const expectedSupport = num(f.expectedSupportJod);
+  const availableConfirmedJod = cashJod + confirmedSupport;
+  const availableWithExpectedJod = availableConfirmedJod + expectedSupport;
+
+  let paidJod = 0, unpaidJod = 0;
+  const byCat = {};
+  (f.expenses || []).forEach(e=>{
+    const r = e.currency === 'SAR' ? (Number(e.rateUsed)||rateSar) : (e.currency === 'USD' ? (Number(e.rateUsed)||rateUsd) : 1);
+    const jod = num(e.amount) * r;
+    if(e.paid) paidJod += jod; else unpaidJod += jod;
+    byCat[e.category || 'أخرى'] = (byCat[e.category || 'أخرى'] || 0) + jod;
+  });
+
+  const remainingCashJod = availableConfirmedJod - paidJod;
+  const fundingGapConfirmedJod = Math.max(0, estimatedTotalJod - availableConfirmedJod);
+  const surplusOrDeficitJod = availableConfirmedJod - estimatedTotalJod;
+  const familyRequiredJod = Math.max(0, estimatedTotalJod - cashJod - confirmedSupport);
+
+  return {
+    rateSar, rateUsd, sarEstimated, sarEstimatedJod, pkgJod, localExtrasJod,
+    estimatedTotalJod, cashJod, confirmedSupport, expectedSupport,
+    availableConfirmedJod, availableWithExpectedJod,
+    paidJod, unpaidJod, remainingCashJod, fundingGapConfirmedJod, surplusOrDeficitJod,
+    familyRequiredJod, byCat
+  };
+}
+
+function getPrepProgress(){
+  const tasksTotal = state.tasks.length;
+  const tasksDone = state.tasks.filter(t=>t.status === 'مكتمل').length;
+  const packTotal = state.packing.length;
+  const packDone = state.packing.filter(p=>p.packed).length;
+  const pkgTotal = state.packageChecklist.length;
+  const pkgDone = state.packageChecklist.filter(c=>c.done).length;
+  const total = tasksTotal + packTotal + pkgTotal;
+  const done = tasksDone + packDone + pkgDone;
+  const pct = total ? Math.round((done/total)*100) : 0;
+  return { total, done, pct, tasksTotal, tasksDone, packTotal, packDone, pkgTotal, pkgDone };
+}
+
+function getDaysUntilDeparture(){
+  if(!state.profile.departureDate) return null;
+  const target = new Date(state.profile.departureDate + 'T00:00:00');
+  if(isNaN(target.getTime())) return null;
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.ceil((target - today) / 86400000);
+}
+
+/* ================= NAVIGATION ================= */
+function switchView(viewName, subName){
+  state.ui.view = viewName;
+  if(subName && state.ui.sub[viewName] !== undefined){
+    state.ui.sub[viewName] = subName;
+  }
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active', v.id === 'view-' + viewName));
+  document.querySelectorAll('#desktopNav .nav-btn, #bottomNav .bnav-btn').forEach(b=>{
+    b.classList.toggle('active', b.dataset.view === viewName);
+  });
+  if(state.ui.sub[viewName]){
+    switchSub(viewName, state.ui.sub[viewName], false);
+  }
+  saveState();
+  renderCurrentView();
+  window.scrollTo({top:0, behavior:'instant'});
+}
+
+function switchSub(viewName, subName, doRender=true){
+  state.ui.sub[viewName] = subName;
+  const viewEl = document.getElementById('view-' + viewName);
+  if(viewEl){
+    viewEl.querySelectorAll('.subtab-btn').forEach(b=>b.classList.toggle('active', b.dataset.sub === subName));
+    viewEl.querySelectorAll('.subview').forEach(s=>s.classList.toggle('active', s.id === 'sub-' + subName));
+  }
+  if(doRender){ saveState(); renderCurrentView(); }
+}
+
+document.querySelectorAll('#desktopNav .nav-btn, #bottomNav .bnav-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=> switchView(btn.dataset.view));
+});
+document.querySelectorAll('.subtabs').forEach(bar=>{
+  const viewName = bar.closest('.view').id.replace('view-','');
+  bar.querySelectorAll('.subtab-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=> switchSub(viewName, btn.dataset.sub));
+  });
+});
+
+function renderCurrentView(){
+  const v = state.ui.view;
+  if(v === 'overview') renderOverview();
+  else if(v === 'mytrip'){
+    const s = state.ui.sub.mytrip;
+    if(s === 'profile') renderProfile();
+    else if(s === 'stages') renderStages();
+    else if(s === 'itinerary') renderItinerary();
+    else if(s === 'packing') renderPacking();
+  } else if(v === 'bookings'){
+    const s = state.ui.sub.bookings;
+    if(s === 'packages') renderPackages();
+    else if(s === 'pkgcheck') renderPkgChecklist();
+    else if(s === 'documents') renderDocuments();
+  } else if(v === 'guide'){
+    const s = state.ui.sub.guide;
+    if(s === 'rituals') renderRituals();
+    else if(s === 'duas') renderDuas();
+    else if(s === 'worship') renderWorship();
+  } else if(v === 'budget'){
+    const s = state.ui.sub.budget;
+    if(s === 'finoverview') renderFinOverview();
+    else if(s === 'ledger') renderLedger();
+    else if(s === 'calculators') renderCalculators();
+  } else if(v === 'tasks') renderTasks();
+  else if(v === 'more'){
+    const s = state.ui.sub.more;
+    if(s === 'apps') renderApps();
+    else if(s === 'food') renderFood();
+    else if(s === 'health') renderHealth();
+    else if(s === 'emergency') renderEmergency();
+    else if(s === 'backup') renderBackup();
+  }
+}
+
+/* ================= 1. OVERVIEW ================= */
+function renderOverview(){
+  const fin = getFinMetrics();
+  const prog = getPrepProgress();
+  const daysLeft = getDaysUntilDeparture();
+  const p = state.profile;
+
+  const confirmedBookings = state.packages.filter(x=>x.verificationStatus === 'مؤكد').length;
+  const pendingBookings = state.packages.filter(x=>x.verificationStatus !== 'مؤكد').length;
+  const outstandingTasks = state.tasks.filter(t=>t.status !== 'مكتمل');
+  const nextTask = outstandingTasks.slice().sort((a,b)=>{
+    const prio = {'عالية':0,'متوسطة':1,'منخفضة':2};
+    return (prio[a.priority]??1) - (prio[b.priority]??1);
+  })[0];
+
+  const upcomingDeadlines = state.tasks
+    .filter(t=>t.status !== 'مكتمل' && t.deadline)
+    .slice().sort((a,b)=>a.deadline.localeCompare(b.deadline))
+    .slice(0,5);
+
+  const alerts = [];
+  if(!p.departureDate) alerts.push({lvl:'warn', text:'تاريخ المغادرة الدقيق غير محدد بعد — حدده في "رحلتي > الملف الشخصي" بعد صدور جدول الفاينل.'});
+  if(fin.fundingGapConfirmedJod > 0) alerts.push({lvl:'danger', text:`يوجد فجوة تمويلية قدرها ${fmt(fin.fundingGapConfirmedJod)} د.أ لتغطية التكلفة التقديرية.`});
+  if(!p.selectedAgency) alerts.push({lvl:'warn', text:'لم يتم اختيار مكتب أو باقة بعد — راجع قسم "الحجوزات" للمقارنة والتحقق.'});
+  if(p.passportStatus.includes('قيد')) alerts.push({lvl:'info', text:`حالة الجواز: ${p.passportStatus}.`});
+  const vac = state.healthReqs.find(h=>h.id==='h1');
+  if(vac && !vac.done) alerts.push({lvl:'warn', text:'تطعيم الحمى الشوكية (ACWY) إلزامي قبل الوصول بـ 10 أيام على الأقل.'});
+
+  const countdownTxt = daysLeft === null ? 'غير محدد بعد' : (daysLeft > 0 ? `${daysLeft} يومًا` : (daysLeft === 0 ? 'اليوم!' : 'تم موعد السفر'));
+
+  document.getElementById('view-overview').innerHTML = `
+    <div class="card hero-card">
+      <div class="row" style="justify-content:space-between;align-items:flex-start">
+        <div>
+          <span class="pill">العد التنازلي للمغادرة: ${countdownTxt}</span>
+          <h1 style="margin-top:8px">رحلة العمرة • ${esc(p.plannedPeriod)}</h1>
+          <p class="muted" style="margin:0">${esc(p.startCity)} ← ${esc(p.destination)} • ${esc(p.travelerType)} • ${showOrUndecided(p.selectedAgency)}</p>
+        </div>
+        <button class="btn secondary sm no-print" onclick="window._app.go('mytrip','profile')">تعديل الملف</button>
+      </div>
+      <div class="mt-2">
+        <div class="row" style="justify-content:space-between;font-size:13px">
+          <span>نسبة جاهزية الرحلة الإجمالية (${prog.done} من ${prog.total} بند)</span>
+          <strong>${prog.pct}%</strong>
+        </div>
+        <div class="hero-progress"><div class="hero-bar" style="width:${prog.pct}%"></div></div>
+      </div>
+    </div>
+
+    <div class="grid-4 mb-2">
+      <div class="kpi">
+        <div class="kpi-label">إجمالي التكلفة المتوقعة</div>
+        <div class="kpi-val">${fmt(fin.estimatedTotalJod)} <small class="muted">د.أ</small></div>
+        <div class="kpi-hint">باقة + تقديرات السعودية + احتياط</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">المتاح حاليًا (نقد + دعم مؤكد)</div>
+        <div class="kpi-val">${fmt(fin.availableConfirmedJod)} <small class="muted">د.أ</small></div>
+        <div class="kpi-hint">نقدك الحالي: ${fmt(fin.cashJod)} د.أ</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">المتبقي المطلوب توفيره</div>
+        <div class="kpi-val" style="color:${fin.fundingGapConfirmedJod>0?'var(--danger)':'var(--primary)'}">${fmt(fin.fundingGapConfirmedJod)} <small class="muted">د.أ</small></div>
+        <div class="kpi-hint">${fin.fundingGapConfirmedJod>0?'فجوة تمويلية':'الميزانية مغطاة'}</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">مساهمة الأهل المطلوبة</div>
+        <div class="kpi-val">${fmt(fin.familyRequiredJod)} <small class="muted">د.أ</small></div>
+        <div class="kpi-hint">دعم متوقع مسجل: ${fmt(fin.expectedSupport)} د.أ</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <h2>الحالة السريعة للرحلة</h2>
+          <span class="pill green">محدّث تلقائيًا</span>
+        </div>
+        <table>
+          <tbody>
+            <tr><th>حالة جواز السفر</th><td>${esc(p.passportStatus)}</td></tr>
+            <tr><th>حالة التأشيرة</th><td>${esc(p.visaStatus)}</td></tr>
+            <tr><th>حالة الباقة والمكتب</th><td>${p.selectedAgency ? esc(p.selectedAgency + (p.selectedPackageName?' — '+p.selectedPackageName:'')) : '<span class="muted">غير محدد بعد</span>'}</td></tr>
+            <tr><th>الحجوزات والعروض</th><td>مؤكدة: <strong>${confirmedBookings}</strong> • معلّقة/مرجعية: <strong>${pendingBookings}</strong></td></tr>
+            <tr><th>المهام المتبقية</th><td><strong>${outstandingTasks.length}</strong> مهمة من أصل ${state.tasks.length}</td></tr>
+            <tr><th>رصيد المصروفات المتبقي</th><td class="num">${fmt(fin.remainingCashJod)} د.أ</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>الإجراء التالي المقترح</h2>
+          <button class="btn sm outline no-print" onclick="window._app.go('tasks')">كل المهام</button>
+        </div>
+        ${nextTask ? `
+          <div class="callout">
+            <div class="row" style="justify-content:space-between">
+              <strong>${esc(nextTask.title)}</strong>
+              <span class="pill warn">${esc(nextTask.priority)}</span>
+            </div>
+            <p class="small mt-1 mb-1">${esc(nextTask.desc)}</p>
+            <div class="muted mb-1">الموعد المستهدف: ${nextTask.deadline ? esc(nextTask.deadline) : 'غير محدد'}</div>
+            <button class="btn sm no-print" onclick="window._app.completeTask('${nextTask.id}')">تحديد كمكتمل ✓</button>
+          </div>
+        ` : `<div class="callout">أنجزت جميع المهام المسجلة! يمكنك إضافة مهام جديدة من قسم المهام.</div>`}
+
+        <h3 class="mt-2">المواعيد النهائية القادمة</h3>
+        ${upcomingDeadlines.length ? upcomingDeadlines.map(t=>`
+          <div class="list-item">
+            <div><strong class="small">${esc(t.title)}</strong><div class="muted">${esc(t.category)} • ${esc(t.status)}</div></div>
+            <span class="pill">${esc(t.deadline)}</span>
+          </div>
+        `).join('') : '<p class="muted">لا توجد مواعيد نهائية محددة.</p>'}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>التنبيهات المهمة</h2><span class="pill gold">${alerts.length} تنبيه</span></div>
+      ${alerts.length ? alerts.map(a=>`<div class="callout ${a.lvl}">${esc(a.text)}</div>`).join('') : '<div class="callout">لا توجد تنبيهات حرجة حاليًا.</div>'}
+      <div class="row no-print mt-1">
+        <button class="btn sm" onclick="window._app.go('budget','ledger')">+ تسجيل مصروف</button>
+        <button class="btn sm secondary" onclick="window._app.go('bookings','packages')">مقارنة العروض</button>
+        <button class="btn sm outline" onclick="window._app.go('more','apps')">التطبيقات والمواقع</button>
+        <button class="btn sm outline" onclick="window._app.go('more','backup')">النسخ الاحتياطي / PDF</button>
+      </div>
+    </div>
+  `;
+}
+
+/* ================= 2. MY TRIP ================= */
+function renderProfile(){
+  const p = state.profile;
+  const fields = [
+    ['destination','الوجهة','text'],
+    ['purpose','الغرض الرئيسي','text'],
+    ['plannedPeriod','فترة السفر المخططة','text'],
+    ['startCountry','بلد الانطلاق','text'],
+    ['startCity','مدينة الانطلاق','text'],
+    ['travelerType','نوع السفر','text'],
+    ['travelersCount','عدد المسافرين','number'],
+    ['departureDate','تاريخ المغادرة الدقيق (اتركه فارغًا إن لم يتحدد)','date'],
+    ['returnDate','تاريخ العودة (اتركه فارغًا إن لم يتحدد)','date'],
+    ['durationPreference','المدة المحتملة (مثلاً 8 أو 12 ليلة)','text'],
+    ['passportStatus','حالة جواز السفر','text'],
+    ['passportExpiry','تاريخ انتهاء الجواز','date'],
+    ['visaStatus','حالة التأشيرة','text'],
+    ['transportPreference','تفضيل النقل','text'],
+    ['roomPreference','تفضيل السكن والغرفة','text'],
+    ['jeddahTripOption','الرحلة الإضافية (مكة–جدة بالقطار)','text'],
+    ['selectedAgency','المكتب المختار','text'],
+    ['selectedPackageName','الباقة المختارة','text'],
+    ['selectedHotelMakkah','فندق مكة المعتمد','text'],
+    ['selectedHotelMadinah','فندق المدينة المعتمد','text'],
+    ['familySupportStatus','حالة الدعم العائلي','text']
+  ];
+  document.getElementById('sub-profile').innerHTML = `
+    <div class="card">
+      <div class="card-head">
+        <h2>الملف الشخصي للرحلة</h2>
+        <span class="pill green">جميع الحقول قابلة للتعديل</span>
+      </div>
+      <p class="muted mb-2">القيم الابتدائية هنا إرشادية فقط. أي حقل غير محسوم يظهر كـ "غير محدد بعد" ويمكنك تعديله في أي لحظة.</p>
+      <div class="grid-2">
+        ${fields.map(([k,lbl,type])=>`
+          <div class="field">
+            <label>${lbl}</label>
+            <input type="${type}" data-profile="${k}" value="${esc(p[k]||'')}" placeholder="غير محدد بعد">
+          </div>
+        `).join('')}
+      </div>
+      <div class="field mt-1">
+        <label>ملاحظات شخصية إضافية</label>
+        <textarea data-profile="notes" placeholder="اكتب أي تفاصيل أو أسئلة للمكاتب...">${esc(p.notes||'')}</textarea>
+      </div>
+    </div>
+  `;
+  document.querySelectorAll('[data-profile]').forEach(el=>{
+    el.addEventListener('input', ()=>{
+      const k = el.dataset.profile;
+      state.profile[k] = el.type === 'number' ? Math.max(1, num(el.value)) : el.value;
+      saveState();
+    });
+  });
+}
+
+function renderStages(){
+  document.getElementById('sub-stages').innerHTML = `
+    <div class="card">
+      <div class="card-head">
+        <h2>خطة التنفيذ الزمنية (12 مرحلة)</h2>
+        <span class="pill">${state.stages.filter(s=>s.status==='مكتمل').length} / 12 مكتملة</span>
+      </div>
+      <p class="muted mb-2">اضغط على أي مرحلة لعرض التعليمات التفصيلية وتعديل الحالة أو الموعد أو الملاحظات.</p>
+      ${state.stages.map(s=>`
+        <div class="accordion-item" id="stage_${s.id}">
+          <button class="accordion-head" onclick="this.parentElement.classList.toggle('open')">
+            <span>${esc(s.title)}</span>
+            <span class="pill ${s.status==='مكتمل'?'green':(s.status==='قيد التنفيذ'?'blue':'')}">${esc(s.status)}</span>
+          </button>
+          <div class="accordion-body">
+            <div class="callout" style="white-space:pre-line">${esc(s.guide)}</div>
+            <div class="grid-2">
+              <div class="field">
+                <label>حالة المرحلة</label>
+                <select onchange="window._app.updStage(${s.id},'status',this.value)">
+                  ${['لم يبدأ','قيد التنفيذ','مكتمل','بانتظار التأكيد'].map(st=>`<option ${s.status===st?'selected':''}>${st}</option>`).join('')}
+                </select>
+              </div>
+              <div class="field">
+                <label>الموعد المستهدف</label>
+                <input type="date" value="${esc(s.deadline||'')}" onchange="window._app.updStage(${s.id},'deadline',this.value)">
+              </div>
+            </div>
+            <div class="field">
+              <label>ملاحظاتي لهذه المرحلة</label>
+              <textarea placeholder="أضف ملاحظاتك أو قراراتك..." oninput="window._app.updStage(${s.id},'notes',this.value)">${esc(s.notes||'')}</textarea>
+            </div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+let itFilter = 'الكل';
+function renderItinerary(){
+  const cities = ['الكل','مكة','المدينة','جدة','أيام السفر'];
+  const list = itFilter === 'الكل' ? state.itinerary : state.itinerary.filter(d=>d.city===itFilter);
+  document.getElementById('sub-itinerary').innerHTML = `
+    <div class="card">
+      <div class="card-head">
+        <h2>البرنامج اليومي للرحلة (${state.itinerary.length} يوم)</h2>
+        <div class="row no-print">
+          <button class="btn sm secondary" onclick="window._app.genItineraryTemplate(8)">توليد قالب 8 ليالٍ</button>
+          <button class="btn sm secondary" onclick="window._app.genItineraryTemplate(12)">قالب 12 ليلة</button>
+          <button class="btn sm" onclick="window._app.openItineraryModal()">+ إضافة يوم</button>
+        </div>
+      </div>
+      <div class="row mb-2">
+        ${cities.map(c=>`<button class="subtab-btn ${itFilter===c?'active':''}" onclick="window._app.setItFilter('${c}')">${c}</button>`).join('')}
+      </div>
+      ${list.length ? list.map(d=>`
+        <div class="card" style="box-shadow:none;background:var(--surface-2);margin-bottom:10px">
+          <div class="row" style="justify-content:space-between">
+            <label class="check-row">
+              <input type="checkbox" ${d.done?'checked':''} onchange="window._app.toggleDay('${d.id}')">
+              <div>
+                <strong class="${d.done?'done-text':''}">اليوم ${d.dayNum} — ${esc(d.city)} ${d.date?'('+esc(d.date)+')':''}</strong>
+                <div class="muted">الفندق: ${showOrUndecided(d.hotel)} • الميزانية المقدرة: ${fmt(d.budgetJod)} د.أ</div>
+              </div>
+            </label>
+            <div class="row no-print">
+              <button class="btn sm outline" onclick="window._app.openItineraryModal('${d.id}')">تعديل</button>
+              <button class="btn sm danger" onclick="window._app.delDay('${d.id}')">حذف</button>
+            </div>
+          </div>
+          <div class="small mt-1"><strong>الأنشطة:</strong> ${esc(d.activities)}</div>
+          <div class="muted mt-1">الصلاة: ${esc(d.prayer)} • النقل: ${esc(d.transport)} • الوجبات: ${esc(d.meals)}</div>
+          ${d.notes?`<div class="muted mt-1">ملاحظات: ${esc(d.notes)}</div>`:''}
+        </div>
+      `).join('') : '<p class="muted">لا توجد أيام مطابقة لهذا الفلتر.</p>'}
+    </div>
+  `;
+}
+
+function renderPacking(){
+  const cats = ['الوثائق','الإحرام والعبادة','الملابس','العناية الشخصية','الصحة','الإلكترونيات','المال'];
+  const totalEst = state.packing.reduce((s,i)=>s + (num(i.priceJod)*Math.max(1,num(i.qty))), 0);
+  const packedCount = state.packing.filter(i=>i.packed).length;
+  document.getElementById('sub-packing').innerHTML = `
+    <div class="card">
+      <div class="card-head">
+        <h2>حقيبة السفر والتجهيزات (${packedCount} / ${state.packing.length})</h2>
+        <button class="btn sm no-print" onclick="window._app.openPackingModal()">+ إضافة غرض</button>
+      </div>
+      <div class="callout">إجمالي التكلفة التقديرية للمشتريات في هذه القائمة: <strong>${fmt(totalEst)} د.أ</strong></div>
+      ${cats.map(cat=>{
+        const items = state.packing.filter(i=>i.cat===cat);
+        if(!items.length) return '';
+        return `
+          <h3 class="mt-2">${cat} (${items.filter(x=>x.packed).length}/${items.length})</h3>
+          ${items.map(i=>`
+            <div class="list-item">
+              <label class="check-row">
+                <input type="checkbox" ${i.packed?'checked':''} onchange="window._app.togglePack('${i.id}')">
+                <div>
+                  <span class="${i.packed?'done-text':''}">${esc(i.name)}</span>
+                  <div class="muted">الكمية: ${i.qty} • الأولوية: ${esc(i.priority)} ${i.priceJod>0?`• تقدير السعر: ${fmt(i.priceJod)} د.أ`:''}</div>
+                </div>
+              </label>
+              <div class="row no-print">
+                <button class="btn sm outline" onclick="window._app.openPackingModal('${i.id}')">تعديل</button>
+                <button class="btn sm danger" onclick="window._app.delPack('${i.id}')">حذف</button>
+              </div>
+            </div>
+          `).join('')}
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+/* ================= 3. BOOKINGS ================= */
+let pkgSort = 'price';
+let pkgFilterTrans = 'الكل';
+function renderPackages(){
+  let list = state.packages.slice();
+  if(pkgFilterTrans !== 'الكل') list = list.filter(p=>p.transportType === pkgFilterTrans);
+  list.sort((a,b)=>{
+    if(pkgSort === 'price') return (num(a.basePriceJod)+num(a.additionalFeesJod)) - (num(b.basePriceJod)+num(b.additionalFeesJod));
+    if(pkgSort === 'duration') return num(b.totalNights) - num(a.totalNights);
+    return num(a.distanceMeters) - num(b.distanceMeters);
+  });
+  const compared = state.packages.filter(p=>p.compare);
+
+  document.getElementById('sub-packages').innerHTML = `
+    <div class="card">
+      <div class="card-head">
+        <h2>مقارنة عروض وباقات العمرة</h2>
+        <button class="btn sm no-print" onclick="window._app.openPkgModal()">+ إضافة عرض جديد</button>
+      </div>
+      <div class="callout warn">
+        العروض التاريخية المرفقة (La Vida و الدليل) هي أمثلة مرجعية غير موثقة من إعلانات سابقة ولا تمثل أسعارًا مؤكدة ليناير 2027. يمكنك تعديلها أو حذفها أو إضافة عروضك المؤكدة.
+      </div>
+      <div class="row mb-2 no-print">
+        <div class="field flex-1" style="margin:0"><label>ترتيب حسب</label>
+          <select onchange="window._app.setPkgSort(this.value)">
+            <option value="price" ${pkgSort==='price'?'selected':''}>السعر النهائي (الأقل أولاً)</option>
+            <option value="duration" ${pkgSort==='duration'?'selected':''}>المدة (الأطول أولاً)</option>
+            <option value="distance" ${pkgSort==='distance'?'selected':''}>قرب الفندق من الحرم</option>
+          </select>
+        </div>
+        <div class="field flex-1" style="margin:0"><label>تصفية النقل</label>
+          <select onchange="window._app.setPkgTrans(this.value)">
+            <option value="الكل" ${pkgFilterTrans==='الكل'?'selected':''}>الكل</option>
+            <option value="باص" ${pkgFilterTrans==='باص'?'selected':''}>باص</option>
+            <option value="طيران" ${pkgFilterTrans==='طيران'?'selected':''}>طيران</option>
+          </select>
+        </div>
+      </div>
+
+      ${list.map(p=>{
+        const finalPrice = num(p.basePriceJod) + num(p.additionalFeesJod);
+        const isSelected = state.profile.selectedAgency === p.agencyName;
+        return `
+          <div class="card" style="box-shadow:none;background:${isSelected?'var(--primary-soft)':'var(--surface-2)'}">
+            <div class="row" style="justify-content:space-between;align-items:flex-start">
+              <div>
+                <div class="row" style="gap:6px">
+                  <strong>${esc(p.agencyName)}</strong>
+                  <span class="pill ${p.verificationStatus==='مؤكد'?'green':'warn'}">${esc(p.verificationStatus)}</span>
+                  ${p.favorite?'<span class="pill gold">★ مفضل</span>':''}
+                  ${isSelected?'<span class="pill green">✓ معتمد لرحلتك</span>':''}
+                </div>
+                <div class="muted mt-1">
+                  السعر الأساسي: ${fmt(p.basePriceJod)} د.أ + رسوم إضافية: ${fmt(p.additionalFeesJod)} د.أ = <strong>السعر الحقيقي: ${fmt(finalPrice)} د.أ</strong>
+                </div>
+                <div class="small mt-1">
+                  المدة: ${p.totalNights} ليلة (مكة: ${p.makkahNights||'؟'} • المدينة: ${p.madinahNights||'؟'}) • النقل: ${esc(p.transportType)} (${esc(p.busQuality)}) • الغرفة: ${esc(p.roomType)} (${p.peoplePerRoom} أشخاص)
+                </div>
+                <div class="muted mt-1">فندق مكة: ${esc(p.hotelMakkah)} • فندق المدينة: ${esc(p.hotelMadinah)} • المسافة: ${esc(p.hotelDistance)}</div>
+                <div class="muted">التأشيرة: ${p.visaIncluded?'مشمولة':'غير مشمولة'} • التأمين: ${p.insuranceIncluded?'مشمول':'غير مشمول'} • آخر تحقق: ${esc(p.lastVerified)}</div>
+                ${p.notes?`<div class="muted mt-1">ملاحظات: ${esc(p.notes)}</div>`:''}
+              </div>
+              <div class="row no-print">
+                <button class="btn sm outline" onclick="window._app.togglePkgProp('${p.id}','favorite')">${p.favorite?'★':'☆'}</button>
+                <button class="btn sm outline" onclick="window._app.togglePkgProp('${p.id}','compare')">${p.compare?'في المقارنة ✓':'قارن'}</button>
+                <button class="btn sm secondary" onclick="window._app.adoptPkg('${p.id}')">اعتماد</button>
+                <button class="btn sm outline" onclick="window._app.openPkgModal('${p.id}')">تعديل</button>
+                <button class="btn sm danger" onclick="window._app.delPkg('${p.id}')">حذف</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+
+    ${compared.length ? `
+      <div class="card">
+        <div class="card-head"><h2>جدول المقارنة جنبًا إلى جنب (${compared.length})</h2></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>المعيار</th>
+                ${compared.map(c=>`<th>${esc(c.agencyName)}</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th>السعر النهائي (د.أ)</th>${compared.map(c=>`<td class="num">${fmt(num(c.basePriceJod)+num(c.additionalFeesJod))} د.أ</td>`).join('')}</tr>
+              <tr><th>الليالي (مكة / المدينة)</th>${compared.map(c=>`<td>${c.totalNights} (${c.makkahNights}/${c.madinahNights})</td>`).join('')}</tr>
+              <tr><th>النقل والباص</th>${compared.map(c=>`<td>${esc(c.transportType)} — ${esc(c.busQuality)}</td>`).join('')}</tr>
+              <tr><th>الغرفة</th>${compared.map(c=>`<td>${esc(c.roomType)} (${c.peoplePerRoom})</td>`).join('')}</tr>
+              <tr><th>التأشيرة / التأمين</th>${compared.map(c=>`<td>${c.visaIncluded?'نعم':'لا'} / ${c.insuranceIncluded?'نعم':'لا'}</td>`).join('')}</tr>
+              <tr><th>المسافة عن الحرم</th>${compared.map(c=>`<td>${esc(c.hotelDistance)}</td>`).join('')}</tr>
+              <tr><th>حالة التحقق</th>${compared.map(c=>`<td>${esc(c.verificationStatus)}</td>`).join('')}</tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    ` : ''}
+  `;
+}
+
+function renderPkgChecklist(){
+  const done = state.packageChecklist.filter(c=>c.done).length;
+  document.getElementById('sub-pkgcheck').innerHTML = `
+    <div class="card">
+      <div class="card-head">
+        <h2>قائمة التحقق من موثوقية الباقة والمكتب</h2>
+        <span class="pill green">${done} / ${state.packageChecklist.length}</span>
+      </div>
+      ${state.packageChecklist.map(c=>`
+        <div class="list-item">
+          <label class="check-row">
+            <input type="checkbox" ${c.done?'checked':''} onchange="window._app.togglePkgCheck('${c.id}')">
+            <span class="${c.done?'done-text':''}">${esc(c.text)}</span>
+          </label>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function renderDocuments(){
+  document.getElementById('sub-documents').innerHTML = `
+    <div class="card">
+      <div class="card-head">
+        <h2>منظم الوثائق والمستندات</h2>
+        <button class="btn sm no-print" onclick="window._app.openDocModal()">+ إضافة وثيقة</button>
+      </div>
+      <div class="callout info">
+        <strong>ملاحظة الخصوصية والتخزين:</strong> تُحفظ هذه البيانات محليًا في متصفح جهازك فقط (لا تُرفع لأي خادم خارجي وليست مشفرة على خادم سحابي). لحماية خصوصيتك، تُستبعد الوثائق الخاصة من التقارير المطبوعة افتراضيًا.
+      </div>
+      ${state.documents.map(d=>`
+        <div class="list-item">
+          <div>
+            <div class="row" style="gap:6px">
+              <strong>${esc(d.title)}</strong>
+              <span class="pill">${esc(d.type)}</span>
+              <span class="pill ${d.status==='جاهز'?'green':'warn'}">${esc(d.status)}</span>
+              ${d.privateDoc?'<span class="pill">خاص</span>':''}
+            </div>
+            <div class="muted mt-1">${d.refCode?`الرقم المرجعي: ${esc(d.refCode)} • `:''}${esc(d.notes)}</div>
+            ${d.link?`<div class="mt-1"><a href="${esc(d.link)}" target="_blank" rel="noopener">فتح الرابط ↗</a></div>`:''}
+          </div>
+          <div class="row no-print">
+            <button class="btn sm outline" onclick="window._app.openDocModal('${d.id}')">تعديل</button>
+            <button class="btn sm danger" onclick="window._app.delDoc('${d.id}')">حذف</button>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+/* ================= 4. UMRAH GUIDE ================= */
+function renderRituals(){
+  const sections = [
+    { t:'أ. التحضير والإحرام وميقات أهل الأردن', c:`<p><strong>معنى الإحرام:</strong> نية الدخول في النسك (العمرة) وليس مجرد لبس الثياب البيض.</p>
+      <p><strong>ميقات القادم من الأردن:</strong></p>
+      <ul>
+        <li><strong>إذا مررت بالمدينة المنورة أولاً:</strong> ميقاتك هو <strong>ذو الحليفة (آبار علي)</strong>.</li>
+        <li><strong>إذا توجهت إلى مكة مباشرة (برًا أو جوًا عبر جدة):</strong> ميقات أهل الشام والأردن هو <strong>الجحفة (قرب رابغ)</strong> أو ما يحاذيها في الجو/البر.</li>
+      </ul>
+      <p><strong>السنن قبل الإحرام:</strong> الاغتسال (الغسل)، تقليم الأظافر، والتطيب في البدن (الرأس واللحية) قبل عقد نية الإحرام، ثم لبس الإزار والرداء للرجل (والمرأة تلبس ثيابها المحتشمة المعتادة دون نقاب أو قفازين).</p>
+      <p><strong>النية والتلبية:</strong> عند الميقات تنوي بقلبك وتقول: <em>"لبيك اللهم عمرة"</em>، ثم تكثر من التلبية حتى تبدأ الطواف.</p>` },
+    { t:'ب. محظورات الإحرام (للرجال والنساء)', c:`<ul>
+        <li>التطيب بعد عقد النية (في الثوب أو البدن).</li>
+        <li>إزالة الشعر أو قص الأظافر عمدًا.</li>
+        <li>الجدال بالباطل والرفث والفسوق، وعقد النكاح والجماع.</li>
+        <li>صيد البر.</li>
+        <li><strong>للرجل خاصة:</strong> لبس المخيط (الثياب المفصلة على قدر البدن كالقميص والسروال) وتغطية الرأس بملاصق.</li>
+        <li><strong>للمرأة خاصة:</strong> تغطية الوجه بالنقاب/البرقع أو لبس القفازين (وتسدل خمارها على وجهها عند مرور الرجال الأجانب دون ربطه كالنقاب).</li>
+      </ul>
+      <p class="muted">تنبيه فقهي: من ارتكب محظورًا ناسيًا أو جاهلًا فلا إثم عليه ولا فدية في قول كثير من أهل العلم، أما المتعمد أو في حالات خاصة فيُرجع لفتوى دار الإفتاء الأردنية أو أهل العلم المعتبرين دون اجتهاد شخصي.</p>` },
+    { t:'ج. الطواف (7 أشواط)', c:`<ul>
+        <li><span class="pill green">ركن</span> البدء من محاذاة الحجر الأسود وجعل الكعبة عن يسارك.</li>
+        <li><span class="pill blue">سنة</span> للرجل في طواف القدوم/العمرة: <strong>الاضطباع</strong> (كشف الكتف الأيمن) طوال الطواف، و<strong>الرَّمَل</strong> (الإسراع مع تقارب الخطى) في الأشواط الثلاثة الأولى فقط.</li>
+        <li>لا يوجد دعاء مخصص واجب لكل شوط؛ ادعُ الله بما شئت من خيري الدنيا والآخرة، وفي ختام كل شوط بين الركن اليماني والحجر الأسود يُسن قول: <em>"ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة وقنا عذاب النار"</em>.</li>
+        <li>تجنب مزاحمة النساء وكبار السن عند الحجر الأسود، ويكفي الإشارة إليه عن بُعد مع التكبير.</li>
+      </ul>` },
+    { t:'د. بعد الطواف (ركعتا الطواف وزمزم)', c:`<ul>
+        <li>تغطية الكتف الأيمن بعد الطواف، ثم صلاة ركعتين خلف مقام إبراهيم إن تيسر، وإلا في أي مكان من المسجد الحرام.</li>
+        <li>شرب ماء زمزم مع الدعاء، ثم التوجه إلى الصفا لبدء السعي.</li>
+      </ul>` },
+    { t:'هـ. السعي بين الصفا والمروة (7 أشواط)', c:`<ul>
+        <li><span class="pill green">ركن</span> يبدأ من الصفا وينتهي بالمروة (الذهاب من الصفا للمروة شوط، والعودة من المروة للصفا شوط ثانٍ، وهكذا حتى الشوط السابع عند المروة).</li>
+        <li>يُسن للرجال الإسراع (الهرولة) بين العلمين الأخضرين فقط، ولا تهرول النساء.</li>
+        <li>الإكثار من الذكر والدعاء على الصفا والمروة مستقبلًا القبلة.</li>
+      </ul>` },
+    { t:'و. الحلق أو التقصير (التحلل)', c:`<ul>
+        <li><strong>للرجل:</strong> حلق شعر الرأس كله (وهو الأفضل لحديث النبي ﷺ) أو تقصيره بتعميم الرأس.</li>
+        <li><strong>للمرأة:</strong> تقصر من أطراف شعرها قدر أنملة فقط.</li>
+        <li>بعد الحلق أو التقصير تنتهي العمرة وتحل جميع محظورات الإحرام.</li>
+      </ul>` },
+    { t:'ز. تصنيف الأحكام والمسائل الخلافية المعتبرة', c:`<ul>
+        <li><strong>أركان العمرة:</strong> الإحرام، الطواف، السعي (على مذهب الجمهور: المالكية والشافعية والحنابلة).</li>
+        <li><strong>واجبات العمرة:</strong> الإحرام من الميقات، والحلق أو التقصير (عند الجمهور؛ والشافعية يرونه ركنًا).</li>
+        <li><strong>مسائل خلافية معروفة:</strong> اشتراط الطهارة في السعي (لا تشترط عند الجمهور بل تستحب، واشترطها بعضهم)، والموالاة في الطواف، وحكم المتمتع والجمع في التقصير. عند الشك اسأل أهل العلم الموثوقين (مثل دائرة الإفتاء العام الأردنية).</li>
+      </ul>` }
+  ];
+  document.getElementById('sub-rituals').innerHTML = `
+    <div class="card">
+      <div class="card-head"><h2>الدليل الفقهي والعملي للعمرة</h2><span class="pill green">مصادر موثوقة</span></div>
+      ${sections.map((s,idx)=>`
+        <div class="accordion-item ${idx===0?'open':''}">
+          <button class="accordion-head" onclick="this.parentElement.classList.toggle('open')">
+            <span>${s.t}</span><span>▾</span>
+          </button>
+          <div class="accordion-body">${s.c}</div>
+        </div>
+      `).join('')}
+      <div class="field mt-2">
+        <label>ملاحظاتي الفقهية والشخصية أثناء القراءة</label>
+        <textarea placeholder="اكتب أسئلة للشيخ أو فوائد قرأتها..." oninput="window._app.saveRelNotes(this.value)">${esc(state.religiousNotes||'')}</textarea>
+      </div>
+    </div>
+  `;
+}
+
+let duaCat = 'الكل', duaSearch = '', duaFavOnly = false;
+function renderDuas(){
+  const cats = ['الكل','التلبية','الطواف والسعي','دخول المسجد','الخروج من المسجد','السفر','الاستغفار','الوالدين والأهل','التوفيق والهداية','أذكار الصباح والمساء','أدعية شخصية'];
+  const list = state.duas.filter(d=>{
+    if(duaFavOnly && !d.fav) return false;
+    if(duaCat !== 'الكل' && d.cat !== duaCat) return false;
+    if(duaSearch && !(d.text+d.meaning+d.cat).includes(duaSearch)) return false;
+    return true;
+  });
+  document.getElementById('sub-duas').innerHTML = `
+    <div class="card">
+      <div class="card-head">
+        <h2>مكتبة الأدعية والأذكار الصحيحة</h2>
+        <button class="btn sm no-print" onclick="window._app.openDuaModal()">+ إضافة دعاء شخصي</button>
+      </div>
+      <div class="callout info">تنبيه مهم: لم يثبت عن النبي ﷺ تخصيص دعاء معين لكل شوط من أشواط الطواف أو السعي؛ يُشرع للمعتمر الدعاء والذكر العام بما يفتح الله عليه.</div>
+      <div class="row mb-2 no-print">
+        <input class="flex-1" placeholder="ابحث في الأدعية..." value="${esc(duaSearch)}" oninput="window._app.setDuaSearch(this.value)">
+        <select style="width:auto" onchange="window._app.setDuaCat(this.value)">
+          ${cats.map(c=>`<option ${duaCat===c?'selected':''}>${c}</option>`).join('')}
+        </select>
+        <button class="btn sm ${duaFavOnly?'':'outline'}" onclick="window._app.toggleDuaFavOnly()">★ المفضلة فقط</button>
+      </div>
+      ${list.length ? list.map(d=>`
+        <div class="card" style="box-shadow:none;background:var(--surface-2)">
+          <div class="row" style="justify-content:space-between">
+            <span class="pill green">${esc(d.cat)}</span>
+            <span class="pill">${esc(d.auth||'')}</span>
+          </div>
+          <p style="font-size:16px;font-weight:700;margin:10px 0 6px">${esc(d.text)}</p>
+          <p class="small muted" style="margin:0 0 6px">المعنى: ${esc(d.meaning)}</p>
+          <div class="muted mb-1">المصدر: ${esc(d.source)} (${esc(d.ref)})</div>
+          <div class="row no-print">
+            <button class="btn sm outline" onclick="window._app.toggleDuaFav('${d.id}')">${d.fav?'★ مفضل':'☆ تفضيل'}</button>
+            <button class="btn sm secondary" onclick="window._app.copyDua('${d.id}')">نسخ النص</button>
+          </div>
+        </div>
+      `).join('') : '<p class="muted">لا توجد نتائج مطابقة.</p>'}
+    </div>
+  `;
+}
+
+/* Astronomical Prayer Time Calculation (Simplified Solar Position) */
+function calcPrayerTimes(lat, lng, method){
+  const now = new Date();
+  const start = new Date(now.getFullYear(), 0, 0);
+  const dayOfYear = Math.floor((now - start) / 86400000);
+  const tz = 3; // KSA & Jordan UTC+3
+  const rad = Math.PI/180, deg = 180/Math.PI;
+  const B = (360/365)*(dayOfYear - 81)*rad;
+  const eot = 9.87*Math.sin(2*B) - 7.53*Math.cos(B) - 1.5*Math.sin(B);
+  const decl = 23.45*Math.sin((360/365)*(dayOfYear - 81)*rad);
+  const noon = 12 + tz - (lng/15) - (eot/60);
+  function hourAngle(alt){
+    const cosH = (Math.sin(alt*rad) - Math.sin(lat*rad)*Math.sin(decl*rad)) / (Math.cos(lat*rad)*Math.cos(decl*rad));
+    if(cosH < -1 || cosH > 1) return 6;
+    return Math.acos(cosH)*deg / 15;
+  }
+  const fajrAngle = method === 'أم القرى' ? -18.5 : (method === 'الأوقاف الأردنية' ? -18 : -18);
+  const ishaFixed = method === 'أم القرى' ? 1.5 : null; // 90 mins after Maghrib
+  const sunriseH = hourAngle(-0.833);
+  const fajrH = hourAngle(fajrAngle);
+  const asrAlt = Math.atan(1 / (1 + Math.tan(Math.abs(lat - decl)*rad)))*deg;
+  const asrH = hourAngle(asrAlt);
+  const maghrib = noon + sunriseH;
+  const isha = ishaFixed !== null ? (maghrib + ishaFixed) : (noon + hourAngle(-17));
+
+  function fTime(h){
+    let hh = Math.floor(h), mm = Math.round((h - hh)*60);
+    if(mm===60){hh++;mm=0;}
+    hh = ((hh%24)+24)%24;
+    return String(hh).padStart(2,'0') + ':' + String(mm).padStart(2,'0');
+  }
+  return { fajr:fTime(noon-fajrH), sunrise:fTime(noon-sunriseH), dhuhr:fTime(noon+0.03), asr:fTime(noon+asrH), maghrib:fTime(maghrib), isha:fTime(isha) };
+}
+
+function renderWorship(){
+  const w = state.worship;
+  const coords = {
+    'مكة المكرمة':[21.4225,39.8262],
+    'المدينة المنورة':[24.4672,39.6111],
+    'عمّان':[31.9539,35.9106],
+    'جدة':[21.4858,39.1925]
+  };
+  const [lat, lng] = coords[w.city] || [Number(w.customLat)||21.4225, Number(w.customLng)||39.8262];
+  const times = calcPrayerTimes(lat, lng, w.method);
+  const todayStr = new Date().toISOString().slice(0,10);
+  if(!w.logs[todayStr]){
+    w.logs[todayStr] = { fajr:false,dhuhr:false,asr:false,maghrib:false,isha:false, jamaah:0, quranPages:0, adhkarM:false, adhkarE:false, sunnah:false, notes:'' };
+  }
+  const log = w.logs[todayStr];
+  const prayersDone = ['fajr','dhuhr','asr','maghrib','isha'].filter(k=>log[k]).length;
+
+  // Weekly summary (last 7 days)
+  const last7 = [];
+  for(let i=6;i>=0;i--){
+    const d = new Date(); d.setDate(d.getDate()-i);
+    const k = d.toISOString().slice(0,10);
+    const l = w.logs[k];
+    const cnt = l ? ['fajr','dhuhr','asr','maghrib','isha'].filter(x=>l[x]).length : 0;
+    last7.push({ date:k.slice(5), count:cnt, pages: l?num(l.quranPages):0 });
+  }
+
+  document.getElementById('sub-worship').innerHTML = `
+    <div class="card">
+      <div class="card-head">
+        <h2>مواقيت الصلاة التقديرية (${esc(w.city)})</h2>
+        <span class="pill green">${esc(w.method)}</span>
+      </div>
+      <div class="grid-3 mb-2 no-print">
+        <div class="field"><label>المدينة</label>
+          <select onchange="window._app.setWorship('city',this.value)">
+            ${['مكة المكرمة','المدينة المنورة','عمّان','جدة','مخصص'].map(c=>`<option ${w.city===c?'selected':''}>${c}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field"><label>طريقة الحساب</label>
+          <select onchange="window._app.setWorship('method',this.value)">
+            ${['أم القرى','رابطة العالم الإسلامي','الأوقاف الأردنية'].map(m=>`<option ${w.method===m?'selected':''}>${m}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field"><label>هدف صفحات القرآن اليومي</label>
+          <input type="number" min="1" value="${w.dailyQuranGoalPages}" onchange="window._app.setWorship('dailyQuranGoalPages',Number(this.value)||10)">
+        </div>
+      </div>
+      <div class="grid-3" style="text-align:center">
+        <div class="callout" style="margin:0"><strong>الفجر</strong><br>${times.fajr}</div>
+        <div class="callout" style="margin:0"><strong>الظهر</strong><br>${times.dhuhr}</div>
+        <div class="callout" style="margin:0"><strong>العصر</strong><br>${times.asr}</div>
+        <div class="callout" style="margin:0"><strong>المغرب</strong><br>${times.maghrib}</div>
+        <div class="callout" style="margin:0"><strong>العشاء</strong><br>${times.isha}</div>
+        <div class="callout info" style="margin:0"><strong>الشروق</strong><br>${times.sunrise}</div>
+      </div>
+      <p class="muted mt-1">أوقات محسوبة فلكيًا وفق الموقع وطريقة الحساب (للاسترشاد؛ اعتمد أذان المسجد الحرام/النبوي عند التواجد هناك).</p>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>متتبع العبادة اليومي (${todayStr})</h2>
+        <span class="pill green">${prayersDone}/5 صلوات</span>
+      </div>
+      <div class="row mb-2">
+        ${[['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']].map(([k,lbl])=>`
+          <label class="check-row" style="flex:0 0 auto;background:var(--surface-2);padding:8px 12px;border-radius:12px;border:1px solid var(--line)">
+            <input type="checkbox" ${log[k]?'checked':''} onchange="window._app.toggleWorship('${todayStr}','${k}')">
+            <span>${lbl}</span>
+          </label>
+        `).join('')}
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>عدد الصلوات جماعة اليوم</label><input type="number" min="0" max="5" value="${log.jamaah}" onchange="window._app.setWorshipLog('${todayStr}','jamaah',Number(this.value)||0)"></div>
+        <div class="field"><label>صفحات القرآن المقروءة اليوم</label><input type="number" min="0" value="${log.quranPages}" onchange="window._app.setWorshipLog('${todayStr}','quranPages',Number(this.value)||0)"></div>
+      </div>
+      <div class="row mb-2">
+        <label class="check-row"><input type="checkbox" ${log.adhkarM?'checked':''} onchange="window._app.toggleWorship('${todayStr}','adhkarM')"><span>أذكار الصباح</span></label>
+        <label class="check-row"><input type="checkbox" ${log.adhkarE?'checked':''} onchange="window._app.toggleWorship('${todayStr}','adhkarE')"><span>أذكار المساء</span></label>
+        <label class="check-row"><input type="checkbox" ${log.sunnah?'checked':''} onchange="window._app.toggleWorship('${todayStr}','sunnah')"><span>السنن الرواتب / قيام</span></label>
+      </div>
+      <div class="field"><label>أهدافي وملاحظاتي الإيمانية</label><textarea oninput="window._app.setWorshipLog('${todayStr}','notes',this.value)">${esc(log.notes||'')}</textarea></div>
+      <h3 class="mt-2">ملخص آخر 7 أيام</h3>
+      <div style="display:flex;gap:8px;align-items:flex-end;height:90px;padding-top:10px">
+        ${last7.map(d=>`
+          <div style="flex:1;text-align:center">
+            <div style="background:var(--primary);height:${Math.max(6,d.count*14)}px;border-radius:6px 6px 0 0;opacity:${d.count?1:0.2}"></div>
+            <div class="muted" style="font-size:10px;margin-top:4px">${d.date}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+/* ================= 5. BUDGET & FINANCE ================= */
+function renderFinOverview(){
+  const f = state.finance;
+  const fin = getFinMetrics();
+  const catEntries = Object.entries(fin.byCat);
+  const maxCat = Math.max(1, ...catEntries.map(([,v])=>v));
+
+  document.getElementById('sub-finoverview').innerHTML = `
+    <div class="grid-4 mb-2">
+      <div class="kpi"><div class="kpi-label">التكلفة التقديرية الكلية</div><div class="kpi-val">${fmt(fin.estimatedTotalJod)} د.أ</div><div class="kpi-hint">لا تشمل السجل الفعلي منعًا للتكرار</div></div>
+      <div class="kpi"><div class="kpi-label">المصروف الفعلي المدفوع</div><div class="kpi-val">${fmt(fin.paidJod)} د.أ</div><div class="kpi-hint">التزامات غير مدفوعة: ${fmt(fin.unpaidJod)} د.أ</div></div>
+      <div class="kpi"><div class="kpi-label">الرصيد النقدي المتبقي</div><div class="kpi-val">${fmt(fin.remainingCashJod)} د.أ</div><div class="kpi-hint">من المتاح المؤكد (${fmt(fin.availableConfirmedJod)} د.أ)</div></div>
+      <div class="kpi"><div class="kpi-label">${fin.surplusOrDeficitJod>=0?'فائض الميزانية':'عجز / مطلوب توفيره'}</div><div class="kpi-val" style="color:${fin.surplusOrDeficitJod>=0?'var(--primary)':'var(--danger)'}">${fmt(Math.abs(fin.surplusOrDeficitJod))} د.أ</div><div class="kpi-hint">بدعم متوقع إضافي: ${fmt(fin.expectedSupport)} د.أ</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>مدخلات الميزانية وأسعار الصرف</h2><span class="pill green">تحديث لحظي</span></div>
+      <div class="grid-3">
+        <div class="field"><label>سعر الصرف (1 SAR → JOD)</label><input type="number" step="0.0001" value="${f.sarToJod}" oninput="window._app.setFin('sarToJod',this.value)"></div>
+        <div class="field"><label>سعر الصرف (1 USD → JOD)</label><input type="number" step="0.0001" value="${f.usdToJod}" oninput="window._app.setFin('usdToJod',this.value)"></div>
+        <div class="field"><label>الباقة المقدرة (JOD)</label><input type="number" min="0" value="${f.estimatedPackageJod}" oninput="window._app.setFin('estimatedPackageJod',this.value)"></div>
+        <div class="field"><label>النقد المتوفر معك حاليًا (JOD)</label><input type="number" min="0" value="${f.currentCashJod}" oninput="window._app.setFin('currentCashJod',this.value)"></div>
+        <div class="field"><label>المدخرات الشخصية الكلية (JOD)</label><input type="number" min="0" value="${f.personalSavingsJod}" oninput="window._app.setFin('personalSavingsJod',this.value)"></div>
+        <div class="field"><label>دعم الأهل المؤكد (JOD)</label><input type="number" min="0" value="${f.confirmedSupportJod}" oninput="window._app.setFin('confirmedSupportJod',this.value)"></div>
+        <div class="field"><label>دعم الأهل المتوقع (JOD)</label><input type="number" min="0" value="${f.expectedSupportJod}" oninput="window._app.setFin('expectedSupportJod',this.value)"></div>
+        <div class="field"><label>عدد أيام شراء الطعام</label><input type="number" min="0" value="${f.foodDays}" oninput="window._app.setFin('foodDays',this.value)"></div>
+        <div class="field"><label>الطعام اليومي (SAR)</label><input type="number" min="0" value="${f.dailyFoodSar}" oninput="window._app.setFin('dailyFoodSar',this.value)"></div>
+        <div class="field"><label>الشريحة والإنترنت (SAR)</label><input type="number" min="0" value="${f.simSar}" oninput="window._app.setFin('simSar',this.value)"></div>
+        <div class="field"><label>قطار جدة ذهاب/إياب (SAR)</label><input type="number" min="0" value="${f.trainSar}" oninput="window._app.setFin('trainSar',this.value)"></div>
+        <div class="field"><label>تنقلات داخلية (SAR)</label><input type="number" min="0" value="${f.localTransportSar}" oninput="window._app.setFin('localTransportSar',this.value)"></div>
+        <div class="field"><label>غسيل ومستلزمات يومية (SAR)</label><input type="number" min="0" value="${f.dailyMiscSar}" oninput="window._app.setFin('dailyMiscSar',this.value)"></div>
+        <div class="field"><label>تجهيزات وإحرام (JOD)</label><input type="number" min="0" value="${f.gearJod}" oninput="window._app.setFin('gearJod',this.value)"></div>
+        <div class="field"><label>احتياط الطوارئ (JOD)</label><input type="number" min="0" value="${f.reserveJod}" oninput="window._app.setFin('reserveJod',this.value)"></div>
+        <div class="field"><label>رسوم إضافية غير مشمولة (JOD)</label><input type="number" min="0" value="${f.extraFeesJod}" oninput="window._app.setFin('extraFeesJod',this.value)"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>توزيع المصروفات الفعلية المسجلة حسب الفئة</h2></div>
+      ${catEntries.length ? catEntries.map(([cat,val])=>`
+        <div class="mb-1">
+          <div class="row" style="justify-content:space-between;font-size:13px"><span>${esc(cat)}</span><strong>${fmt(val)} د.أ</strong></div>
+          <div class="progress" style="margin:4px 0 8px"><div class="bar" style="width:${Math.round((val/maxCat)*100)}%"></div></div>
+        </div>
+      `).join('') : '<p class="muted">لم تُسجل مصروفات فعلية بعد. انتقل إلى "سجل المصروفات" لإضافة أي دفعة.</p>'}
+    </div>
+  `;
+}
+
+let expSearch = '', expCat = 'الكل', expDate = '';
+function renderLedger(){
+  const cats = ['الكل','باقة العمرة','التأشيرة','النقل','السكن','الطعام','المشروبات','الشريحة والإنترنت','القطار','التاكسي','التسوق','الطوارئ','الهدايا','أخرى'];
+  const list = (state.finance.expenses || []).filter(e=>{
+    if(expCat !== 'الكل' && e.category !== expCat) return false;
+    if(expDate && e.date !== expDate) return false;
+    if(expSearch && !(e.name + (e.notes||'')).includes(expSearch)) return false;
+    return true;
+  });
+
+  document.getElementById('sub-ledger').innerHTML = `
+    <div class="card">
+      <div class="card-head">
+        <h2>سجل المصروفات الفعلي والالتزامات</h2>
+        <div class="row no-print">
+          <button class="btn sm outline" onclick="window._app.exportExpensesCsv()">تصدير CSV</button>
+          <button class="btn sm" onclick="window._app.openExpenseModal()">+ إضافة مصروف</button>
+        </div>
+      </div>
+      <div class="row mb-2 no-print">
+        <input class="flex-1" placeholder="بحث بالاسم أو الملاحظات..." value="${esc(expSearch)}" oninput="window._app.setExpFilter('search',this.value)">
+        <select style="width:auto" onchange="window._app.setExpFilter('cat',this.value)">
+          ${cats.map(c=>`<option ${expCat===c?'selected':''}>${c}</option>`).join('')}
+        </select>
+        <input type="date" style="width:auto" value="${esc(expDate)}" onchange="window._app.setExpFilter('date',this.value)">
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>المصروف</th><th>الفئة</th><th>المبلغ الأصلي</th><th>المكافئ (JOD)</th><th>الحالة</th><th>التاريخ</th><th class="no-print">إجراء</th></tr></thead>
+          <tbody>
+            ${list.length ? list.map(e=>{
+              const jod = num(e.amount) * (e.currency==='JOD'?1:(Number(e.rateUsed)||state.finance.sarToJod));
+              return `<tr>
+                <td><strong>${esc(e.name)}</strong><div class="muted">${esc(e.paymentMethod)} ${e.notes?'• '+esc(e.notes):''}</div></td>
+                <td>${esc(e.category)}</td>
+                <td class="num">${fmt(e.amount)} ${esc(e.currency)}</td>
+                <td class="num">${fmt(jod)} د.أ</td>
+                <td><span class="pill ${e.paid?'green':'warn'}">${e.paid?'مدفوع':'غير مدفوع'}</span></td>
+                <td>${esc(e.date)}</td>
+                <td class="no-print">
+                  <button class="btn sm outline" onclick="window._app.openExpenseModal('${e.id}')">تعديل</button>
+                  <button class="btn sm danger" onclick="window._app.delExpense('${e.id}')">حذف</button>
+                </td>
+              </tr>`;
+            }).join('') : '<tr><td colspan="7" class="muted">لا توجد مصروفات مطابقة.</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+let calcAmt = 100, calcPair = 'SAR_JOD';
+function renderCalculators(){
+  const fin = getFinMetrics();
+  const f = state.finance;
+  let res = 0, unit = 'JOD';
+  if(calcPair === 'SAR_JOD'){ res = calcAmt * fin.rateSar; unit = 'JOD'; }
+  else if(calcPair === 'JOD_SAR'){ res = calcAmt / Math.max(fin.rateSar, 0.0001); unit = 'SAR'; }
+  else if(calcPair === 'USD_JOD'){ res = calcAmt * fin.rateUsd; unit = 'JOD'; }
+  else if(calcPair === 'JOD_USD'){ res = calcAmt / Math.max(fin.rateUsd, 0.0001); unit = 'USD'; }
+
+  const maxAffordablePkg = Math.max(0, fin.availableWithExpectedJod - fin.sarEstimatedJod - fin.localExtrasJod);
+  const nightsNum = 8;
+  const dailyAllowanceJod = (fin.remainingCashJod - num(f.reserveJod)) / Math.max(1, num(f.foodDays));
+
+  document.getElementById('sub-calculators').innerHTML = `
+    <div class="grid-2">
+      <div class="card">
+        <h2>محوّل العملات السريع (JOD / SAR / USD)</h2>
+        <div class="field"><label>المبلغ</label><input type="number" step="0.01" value="${calcAmt}" oninput="window._app.setCalc('amt',this.value)"></div>
+        <div class="field"><label>التحويل</label>
+          <select onchange="window._app.setCalc('pair',this.value)">
+            <option value="SAR_JOD" ${calcPair==='SAR_JOD'?'selected':''}>ريال سعودي (SAR) ← دينار أردني (JOD)</option>
+            <option value="JOD_SAR" ${calcPair==='JOD_SAR'?'selected':''}>دينار أردني (JOD) ← ريال سعودي (SAR)</option>
+            <option value="USD_JOD" ${calcPair==='USD_JOD'?'selected':''}>دولار أمريكي (USD) ← دينار أردني (JOD)</option>
+            <option value="JOD_USD" ${calcPair==='JOD_USD'?'selected':''}>دينار أردني (JOD) ← دولار أمريكي (USD)</option>
+          </select>
+        </div>
+        <div class="callout">الناتج: <strong style="font-size:22px">${fmt(res)} ${unit}</strong></div>
+      </div>
+
+      <div class="card">
+        <h2>الحاسبات المالية الذكية للرحلة</h2>
+        <table><tbody>
+          <tr><th>أقصى سعر باقة تقدر عليه حاليًا</th><td class="num">${fmt(maxAffordablePkg)} د.أ</td></tr>
+          <tr><th>مساهمة الأهل المطلوبة لسد العجز</th><td class="num">${fmt(fin.familyRequiredJod)} د.أ</td></tr>
+          <tr><th>ميزانية الطعام الكلية</th><td class="num">${fmt(num(f.foodDays)*num(f.dailyFoodSar)*fin.rateSar)} د.أ</td></tr>
+          <tr><th>ميزانية النقل الإجمالية (قطار + داخلي)</th><td class="num">${fmt((num(f.trainSar)+num(f.localTransportSar))*fin.rateSar)} د.أ</td></tr>
+          <tr><th>احتياط الطوارئ المحجوز</th><td class="num">${fmt(f.reserveJod)} د.أ</td></tr>
+          <tr><th>التكلفة التقديرية لكل مسافر</th><td class="num">${fmt(fin.estimatedTotalJod / Math.max(1, num(state.profile.travelersCount)))} د.أ</td></tr>
+          <tr><th>معدل الإنفاق اليومي المتاح (بعد الاحتياط)</th><td class="num">${fmt(Math.max(0,dailyAllowanceJod))} د.أ / يوم</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  `;
+}
+
+/* ================= 6. TASKS ================= */
+let taskStatusFilter = 'الكل', taskSearch = '';
+function renderTasks(){
+  const statuses = ['الكل','لم يبدأ','قيد التنفيذ','مكتمل','بانتظار التأكيد','متوقف'];
+  const list = state.tasks.filter(t=>{
+    if(taskStatusFilter !== 'الكل' && t.status !== taskStatusFilter) return false;
+    if(taskSearch && !(t.title+t.desc+t.category).includes(taskSearch)) return false;
+    return true;
+  });
+  document.getElementById('view-tasks').innerHTML = `
+    <div class="card">
+      <div class="card-head">
+        <h2>نظام المهام ونقاط التحقق (${state.tasks.filter(t=>t.status==='مكتمل').length} / ${state.tasks.length})</h2>
+        <button class="btn sm no-print" onclick="window._app.openTaskModal()">+ إضافة مهمة</button>
+      </div>
+      <div class="row mb-2 no-print">
+        <input class="flex-1" placeholder="ابحث في المهام..." value="${esc(taskSearch)}" oninput="window._app.setTaskFilter('search',this.value)">
+        <select style="width:auto" onchange="window._app.setTaskFilter('status',this.value)">
+          ${statuses.map(s=>`<option ${taskStatusFilter===s?'selected':''}>${s}</option>`).join('')}
+        </select>
+      </div>
+      ${list.map(t=>`
+        <div class="list-item">
+          <div style="flex:1">
+            <div class="row" style="gap:6px">
+              <strong class="${t.status==='مكتمل'?'done-text':''}">${esc(t.title)}</strong>
+              <span class="pill ${t.status==='مكتمل'?'green':(t.status==='متوقف'?'danger':'warn')}">${esc(t.status)}</span>
+              <span class="pill">${esc(t.priority)}</span>
+              <span class="pill">مرحلة ${t.stage}</span>
+            </div>
+            <div class="small muted mt-1">${esc(t.desc)}</div>
+            <div class="muted mt-1">الفئة: ${esc(t.category)} • الموعد: ${t.deadline?esc(t.deadline):'غير محدد'} ${t.notes?'• '+esc(t.notes):''}</div>
+          </div>
+          <div class="row no-print">
+            <select style="width:auto;min-height:34px;padding:4px 8px;font-size:12px" onchange="window._app.setTaskStatus('${t.id}',this.value)">
+              ${statuses.slice(1).map(s=>`<option ${t.status===s?'selected':''}>${s}</option>`).join('')}
+            </select>
+            <button class="btn sm outline" onclick="window._app.openTaskModal('${t.id}')">تعديل</button>
+            <button class="btn sm danger" onclick="window._app.delTask('${t.id}')">حذف</button>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+/* ================= 7. MORE HUB ================= */
+function renderApps(){
+  const cats = ['خدمات سعودية رسمية','النقل والمواصلات','الملاحة والخرائط','المال والاتصالات','العبادة واليوميات'];
+  document.getElementById('sub-apps').innerHTML = `
+    <div class="card">
+      <div class="card-head">
+        <h2>التطبيقات والمواقع التي أحتاجها للعمرة</h2>
+        <button class="btn sm no-print" onclick="window._app.openAppModal()">+ إضافة تطبيق/موقع</button>
+      </div>
+      <p class="muted mb-2">دليل عملي موثق مرتب حسب الأهمية والمرحلة، مع روابط المتاجر الرسمية وتعليمات التسجيل والأخطاء الشائعة.</p>
+      ${cats.map(cat=>{
+        const items = state.apps.filter(a=>a.cat===cat);
+        if(!items.length) return '';
+        return `
+          <h3 class="mt-2" style="color:var(--primary)">${esc(cat)}</h3>
+          ${items.map(a=>`
+            <div class="accordion-item">
+              <button class="accordion-head" onclick="this.parentElement.classList.toggle('open')">
+                <span>${esc(a.name)}</span>
+                <span class="pill ${a.reqLevel==='إلزامي'?'danger':(a.reqLevel==='موصى به'?'green':'')}">${esc(a.reqLevel)}</span>
+              </button>
+              <div class="accordion-body">
+                <p class="small"><strong>الغرض:</strong> ${esc(a.purpose)}</p>
+                <div class="row mb-1">
+                  ${a.website?`<a class="btn sm outline" href="${esc(a.website)}" target="_blank" rel="noopener">الموقع الرسمي ↗</a>`:''}
+                  ${a.ios?`<a class="btn sm secondary" href="${esc(a.ios)}" target="_blank" rel="noopener">App Store (iPhone) ↗</a>`:''}
+                  ${a.android?`<a class="btn sm outline" href="${esc(a.android)}" target="_blank" rel="noopener">Google Play ↗</a>`:''}
+                </div>
+                <table><tbody>
+                  <tr><th>متى تثبته؟</th><td>${esc(a.whenInstall)}</td></tr>
+                  <tr><th>متى تستخدمه؟</th><td>${esc(a.whenUse)}</td></tr>
+                  <tr><th>متطلبات التسجيل</th><td>${esc(a.registration)}</td></tr>
+                  <tr><th>الوثائق المطلوبة</th><td>${esc(a.docs)}</td></tr>
+                  <tr><th>يعمل في</th><td>${esc(a.worksIn)} • الإنترنت: ${esc(a.internet)} • الرسوم: ${esc(a.fees)}</td></tr>
+                </tbody></table>
+                <div class="callout mt-1" style="white-space:pre-line"><strong>الخطوات:</strong>\n${esc(a.steps)}</div>
+                <div class="callout warn"><strong>تنبيهات وأخطاء شائعة:</strong> ${esc(a.warnings)} — ${esc(a.mistakes)}</div>
+                <div class="row no-print"><button class="btn sm outline" onclick="window._app.openAppModal('${a.id}')">تعديل البيانات</button></div>
+              </div>
+            </div>
+          `).join('')}
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function renderFood(){
+  document.getElementById('sub-food').innerHTML = `
+    <div class="card">
+      <div class="card-head">
+        <h2>مخطط الطعام والمطاعم</h2>
+        <button class="btn sm no-print" onclick="window._app.openFoodModal()">+ إضافة مطعم/سوق</button>
+      </div>
+      <div class="callout warn">الأسعار وساعات العمل المذكورة مبدئيًا هي تقديرات عامة إرشادية؛ تحقق من الأسعار الفعلية وساعات الدوام في الموقع.</div>
+      ${state.restaurants.map(r=>`
+        <div class="list-item">
+          <div>
+            <div class="row" style="gap:6px"><strong>${esc(r.name)}</strong><span class="pill green">${esc(r.cat)}</span></div>
+            <div class="small mt-1">${esc(r.location)} • السعر التقديري: <strong>${esc(r.estPriceSar)}</strong></div>
+            <div class="muted">الساعات: ${esc(r.hours)} • النوع: ${esc(r.foodType)}</div>
+            ${r.notes?`<div class="muted">ملاحظات: ${esc(r.notes)}</div>`:''}
+            ${r.mapUrl?`<a class="small" href="${esc(r.mapUrl)}" target="_blank" rel="noopener">عرض على الخريطة ↗</a>`:''}
+          </div>
+          <div class="row no-print">
+            <button class="btn sm outline" onclick="window._app.openFoodModal('${r.id}')">تعديل</button>
+            <button class="btn sm danger" onclick="window._app.delFood('${r.id}')">حذف</button>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function renderHealth(){
+  document.getElementById('sub-health').innerHTML = `
+    <div class="card">
+      <div class="card-head">
+        <h2>المتطلبات الصحية والسلامة</h2>
+        <button class="btn sm no-print" onclick="window._app.openHealthModal()">+ إضافة متطلب</button>
+      </div>
+      ${state.healthReqs.map(h=>`
+        <div class="list-item">
+          <label class="check-row">
+            <input type="checkbox" ${h.done?'checked':''} onchange="window._app.toggleHealth('${h.id}')">
+            <div>
+              <div class="row" style="gap:6px">
+                <strong class="${h.done?'done-text':''}">${esc(h.title)}</strong>
+                <span class="pill ${h.status==='إلزامي'?'danger':'green'}">${esc(h.status)}</span>
+              </div>
+              <div class="small mt-1">${esc(h.desc)}</div>
+              <div class="muted mt-1">آخر تحقق: ${esc(h.verifiedDate)} ${h.deadline?'• الموعد: '+esc(h.deadline):''}</div>
+              ${h.source?`<a class="small" href="${esc(h.source)}" target="_blank" rel="noopener">المصدر الرسمي ↗</a>`:''}
+              ${h.notes?`<div class="muted">ملاحظات: ${esc(h.notes)}</div>`:''}
+            </div>
+          </label>
+          <button class="btn sm outline no-print" onclick="window._app.openHealthModal('${h.id}')">تعديل</button>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function renderEmergency(){
+  const ec = state.emergencyContacts;
+  const fields = [
+    ['familyName','اسم جهة اتصال العائلة'],['familyPhone','رقم هاتف العائلة'],
+    ['hotelName','اسم الفندق'],['hotelPhone','رقم الفندق'],
+    ['agencyName','اسم المكتب / المشرف'],['agencyPhone','رقم المكتب / المشرف'],
+    ['insuranceCompany','شركة التأمين'],['insurancePhone','رقم طوارئ التأمين'],
+    ['bloodType','فصيلة الدم'],['allergies','الحساسية / الحالة الصحية']
+  ];
+  document.getElementById('sub-emergency').innerHTML = `
+    <div class="grid-2">
+      <div class="card">
+        <h2>أرقام الطوارئ الرسمية في السعودية</h2>
+        <table><tbody>
+          <tr><th>الطوارئ الموحد (مكة، المدينة، الرياض، الشرقية)</th><td class="num"><a href="tel:911">911</a></td></tr>
+          <tr><th>الإسعاف (الهلال الأحمر)</th><td class="num"><a href="tel:997">997</a></td></tr>
+          <tr><th>الدفاع المدني</th><td class="num"><a href="tel:998">998</a></td></tr>
+          <tr><th>الشرطة</th><td class="num"><a href="tel:999">999</a></td></tr>
+          <tr><th>المرور / أمن الطرق</th><td class="num">993 / 996</td></tr>
+          <tr><th>مركز صحة وزارة الصحة</th><td class="num"><a href="tel:937">937</a></td></tr>
+          <tr><th>الجوازات</th><td class="num">992</td></tr>
+        </tbody></table>
+        <h3 class="mt-2">التمثيل الدبلوماسي الأردني في السعودية</h3>
+        <table><tbody>
+          <tr><th>سفارة الأردن — الرياض</th><td class="num">+966 11 488 0071</td></tr>
+          <tr><th>القنصلية الأردنية — جدة</th><td class="num">+966 12 660 7630 / +966 12 664 5633</td></tr>
+        </tbody></table>
+      </div>
+      <div class="card">
+        <h2>جهات الاتصال الشخصية والطبية (قابلة للتعديل)</h2>
+        ${fields.map(([k,lbl])=>`
+          <div class="field"><label>${lbl}</label><input value="${esc(ec[k]||'')}" oninput="window._app.setEm('${k}',this.value)"></div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderBackup(){
+  document.getElementById('sub-backup').innerHTML = `
+    <div class="card">
+      <h2>النسخ الاحتياطي والطباعة والتصدير</h2>
+      <div class="callout warn">
+        <strong>تنبيه التخزين المحلي:</strong> تُحفظ بياناتك تلقائيًا داخل متصفح هذا الجهاز فقط (localStorage). مسح بيانات المتصفح أو تغيير الجهاز سيؤدي لفقدان البيانات ما لم تقم بتصدير نسخة احتياطية JSON. لا توجد مزامنة سحابية تلقائية.
+      </div>
+      <div class="grid-2 mt-2">
+        <div class="card" style="box-shadow:none;background:var(--surface-2)">
+          <h3>النسخ الاحتياطي (JSON)</h3>
+          <div class="row mt-1">
+            <button class="btn" onclick="window._app.exportJson()">تصدير نسخة كاملة JSON</button>
+            <label class="btn outline" style="cursor:pointer">استيراد نسخة JSON<input type="file" accept=".json,application/json" style="display:none" onchange="window._app.importJson(this.files[0])"></label>
+          </div>
+          <label class="check-row mt-2">
+            <input type="checkbox" ${state.ui.excludePrivateInExport?'checked':''} onchange="window._app.togglePrivExp(this.checked)">
+            <span class="small">استبعاد الوثائق الخاصة عند الطباعة أو التقرير</span>
+          </label>
+        </div>
+        <div class="card" style="box-shadow:none;background:var(--surface-2)">
+          <h3>الطباعة وحفظ PDF</h3>
+          <div class="row mt-1">
+            <button class="btn secondary" onclick="window.print()">طباعة / حفظ كـ PDF</button>
+            <button class="btn outline" onclick="window._app.exportExpensesCsv()">تصدير تقرير مالي CSV</button>
+          </div>
+          <div class="mt-2">
+            <button class="btn danger sm" onclick="window._app.resetAll()">استعادة البيانات الافتراضية (حذف التعديلات)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* ================= MODALS & CRUD HANDLERS ================= */
+window._app = {
+  go: (v,s)=>switchView(v,s),
+  completeTask: id=>{
+    const t = state.tasks.find(x=>x.id===id);
+    if(t){ t.status='مكتمل'; saveState(); renderOverview(); toast('تم إكمال المهمة ✓'); }
+  },
+  updStage: (id,k,v)=>{ const s=state.stages.find(x=>x.id===id); if(s){ s[k]=v; saveState(); } },
+  setItFilter: c=>{ itFilter=c; renderItinerary(); },
+  toggleDay: id=>{ const d=state.itinerary.find(x=>x.id===id); if(d){ d.done=!d.done; saveState(); renderItinerary(); } },
+  delDay: id=>confirmModal('حذف اليوم','هل أنت متأكد من حذف هذا اليوم؟',()=>{ state.itinerary=state.itinerary.filter(x=>x.id!==id); saveState(); renderItinerary(); }),
+  genItineraryTemplate: nights=>{
+    confirmModal(`توليد برنامج ${nights} ليالٍ`,`سيتم إنشاء ${nights+1} أيام مبدئية قابلة للتعديل (سيحل محل الجدول الحالي).`,()=>{
+      const arr = [{ id:uid(), dayNum:1, date:'', city:'أيام السفر', hotel:'في الطريق', prayer:'صلاة المسافر', activities:'الانطلاق من عمّان والوصول للميقات', transport:'باص VIP', meals:'سفر', budgetJod:10, notes:'', done:false }];
+      const mNights = nights === 12 ? 8 : 6;
+      for(let i=2; i<=mNights+1; i++){
+        arr.push({ id:uid(), dayNum:i, date:'', city:'مكة', hotel:state.profile.selectedHotelMakkah||'غير محدد', prayer:'الحرم المكي', activities:i===2?'أداء العمرة والراحة':'عبادة وطواف نافلة', transport:'مشي', meals:'وجبات يومية', budgetJod:8, notes:'', done:false });
+      }
+      for(let i=mNights+2; i<=nights; i++){
+        arr.push({ id:uid(), dayNum:i, date:'', city:'المدينة', hotel:state.profile.selectedHotelMadinah||'غير محدد', prayer:'المسجد النبوي', activities:'الروضة الشريفة / قباء', transport:'باص', meals:'وجبات يومية', budgetJod:8, notes:'', done:false });
+      }
+      arr.push({ id:uid(), dayNum:nights+1, date:'', city:'أيام السفر', hotel:'العودة', prayer:'صلاة المسافر', activities:'العودة إلى عمّان بالسلامة', transport:'باص VIP', meals:'سفر', budgetJod:10, notes:'', done:false });
+      state.itinerary = arr; saveState(); renderItinerary(); toast(`تم توليد برنامج ${nights} ليالٍ`);
+    }, false);
+  },
+  openItineraryModal: id=>{
+    const d = id ? state.itinerary.find(x=>x.id===id) : { id:'', dayNum:state.itinerary.length+1, date:'', city:'مكة', hotel:'', prayer:'', activities:'', transport:'', meals:'', budgetJod:8, notes:'', done:false };
+    openModal(`
+      <h2>${id?'تعديل يوم':'إضافة يوم للبرنامج'}</h2>
+      <div class="grid-2">
+        <div class="field"><label>رقم اليوم</label><input id="mDayNum" type="number" value="${d.dayNum}"></div>
+        <div class="field"><label>التاريخ</label><input id="mDayDate" type="date" value="${esc(d.date)}"></div>
+        <div class="field"><label>المدينة</label><select id="mDayCity">${['مكة','المدينة','جدة','أيام السفر'].map(c=>`<option ${d.city===c?'selected':''}>${c}</option>`).join('')}</select></div>
+        <div class="field"><label>الميزانية التقديرية (د.أ)</label><input id="mDayBud" type="number" value="${d.budgetJod}"></div>
+      </div>
+      <div class="field"><label>الفندق</label><input id="mDayHotel" value="${esc(d.hotel)}"></div>
+      <div class="field"><label>الأنشطة</label><textarea id="mDayAct">${esc(d.activities)}</textarea></div>
+      <div class="grid-2">
+        <div class="field"><label>النقل</label><input id="mDayTrans" value="${esc(d.transport)}"></div>
+        <div class="field"><label>الوجبات</label><input id="mDayMeals" value="${esc(d.meals)}"></div>
+      </div>
+      <div class="field"><label>الصلاة / ملاحظات</label><input id="mDayNotes" value="${esc(d.notes)}"></div>
+      <div class="row" style="justify-content:flex-end"><button class="btn outline" onclick="document.getElementById('modalBackdrop').classList.remove('open')">إلغاء</button><button class="btn" id="mSaveDay">حفظ</button></div>
+    `);
+    document.getElementById('mSaveDay').onclick = ()=>{
+      const obj = { id: d.id||uid(), dayNum:num(document.getElementById('mDayNum').value)||1, date:document.getElementById('mDayDate').value, city:document.getElementById('mDayCity').value, hotel:document.getElementById('mDayHotel').value, prayer:d.prayer||'الصلوات الخمس', activities:document.getElementById('mDayAct').value, transport:document.getElementById('mDayTrans').value, meals:document.getElementById('mDayMeals').value, budgetJod:num(document.getElementById('mDayBud').value), notes:document.getElementById('mDayNotes').value, done:d.done };
+      if(id){ const i=state.itinerary.findIndex(x=>x.id===id); state.itinerary[i]=obj; } else state.itinerary.push(obj);
+      saveState(); closeModal(); renderItinerary(); toast('تم حفظ اليوم');
+    };
+  },
+  togglePack: id=>{ const p=state.packing.find(x=>x.id===id); if(p){ p.packed=!p.packed; saveState(); renderPacking(); } },
+  delPack: id=>confirmModal('حذف غرض','حذف هذا الغرض من الحقيبة؟',()=>{ state.packing=state.packing.filter(x=>x.id!==id); saveState(); renderPacking(); }),
+  openPackingModal: id=>{
+    const p = id ? state.packing.find(x=>x.id===id) : { id:'', cat:'الملابس', name:'', qty:1, priority:'متوسطة', priceJod:0, packed:false };
+    openModal(`
+      <h2>${id?'تعديل غرض':'إضافة غرض للحقيبة'}</h2>
+      <div class="field"><label>الفئة</label><select id="pkCat">${['الوثائق','الإحرام والعبادة','الملابس','العناية الشخصية','الصحة','الإلكترونيات','المال'].map(c=>`<option ${p.cat===c?'selected':''}>${c}</option>`).join('')}</select></div>
+      <div class="field"><label>اسم الغرض</label><input id="pkName" value="${esc(p.name)}"></div>
+      <div class="grid-3">
+        <div class="field"><label>الكمية</label><input id="pkQty" type="number" min="1" value="${p.qty}"></div>
+        <div class="field"><label>الأولوية</label><select id="pkPrio">${['عالية','متوسطة','منخفضة'].map(x=>`<option ${p.priority===x?'selected':''}>${x}</option>`).join('')}</select></div>
+        <div class="field"><label>السعر التقديري (د.أ)</label><input id="pkPrice" type="number" min="0" value="${p.priceJod}"></div>
+      </div>
+      <div class="row" style="justify-content:flex-end"><button class="btn outline" onclick="document.getElementById('modalBackdrop').classList.remove('open')">إلغاء</button><button class="btn" id="pkSave">حفظ</button></div>
+    `);
+    document.getElementById('pkSave').onclick = ()=>{
+      const name = document.getElementById('pkName').value.trim(); if(!name) return toast('أدخل اسم الغرض');
+      const obj = { id:p.id||uid(), cat:document.getElementById('pkCat').value, name, qty:Math.max(1,num(document.getElementById('pkQty').value)), priority:document.getElementById('pkPrio').value, priceJod:num(document.getElementById('pkPrice').value), packed:p.packed };
+      if(id){ const i=state.packing.findIndex(x=>x.id===id); state.packing[i]=obj; } else state.packing.push(obj);
+      saveState(); closeModal(); renderPacking(); toast('تم الحفظ');
+    };
+  },
+  setPkgSort: v=>{ pkgSort=v; renderPackages(); },
+  setPkgTrans: v=>{ pkgFilterTrans=v; renderPackages(); },
+  togglePkgProp: (id,prop)=>{ const p=state.packages.find(x=>x.id===id); if(p){ p[prop]=!p[prop]; saveState(); renderPackages(); } },
+  adoptPkg: id=>{
+    const p = state.packages.find(x=>x.id===id); if(!p) return;
+    state.profile.selectedAgency = p.agencyName;
+    state.profile.selectedPackageName = `${p.totalNights} ليالٍ (${p.roomType})`;
+    state.profile.selectedHotelMakkah = p.hotelMakkah;
+    state.profile.selectedHotelMadinah = p.hotelMadinah;
+    state.finance.estimatedPackageJod = num(p.basePriceJod) + num(p.additionalFeesJod);
+    saveState(); renderPackages(); toast('تم اعتماد الباقة وربط سعرها بالميزانية ✓');
+  },
+  delPkg: id=>confirmModal('حذف عرض','هل تريد حذف هذا العرض نهائيًا؟',()=>{ state.packages=state.packages.filter(x=>x.id!==id); saveState(); renderPackages(); }),
+  openPkgModal: id=>{
+    const p = id ? state.packages.find(x=>x.id===id) : { id:'', agencyName:'', website:'', phone:'', social:'', departureDate:'', returnDate:'', totalNights:8, makkahNights:6, madinahNights:2, transportType:'باص', busQuality:'VIP', hotelMakkah:'', hotelMadinah:'', hotelDistance:'', distanceMeters:500, roomType:'رباعية', peoplePerRoom:4, mealsIncluded:'غير مشمول', visaIncluded:true, insuranceIncluded:true, basePriceJod:200, additionalFeesJod:0, cancellationPolicy:'', paymentSchedule:'', includedServices:'', excludedServices:'', notes:'', verificationStatus:'مؤكد', sourceLink:'', lastVerified:VERIFIED_DATE, favorite:false, compare:true };
+    openModal(`
+      <h2>${id?'تعديل عرض باقة':'إضافة عرض باقة عمرة'}</h2>
+      <div class="grid-2">
+        <div class="field"><label>اسم المكتب</label><input id="pgAg" value="${esc(p.agencyName)}"></div>
+        <div class="field"><label>حالة التحقق</label><select id="pgVer">${['غير موثّق','قيد التحقق','مؤكد'].map(v=>`<option ${p.verificationStatus===v?'selected':''}>${v}</option>`).join('')}</select></div>
+        <div class="field"><label>السعر الأساسي (د.أ)</label><input id="pgPrice" type="number" value="${p.basePriceJod}"></div>
+        <div class="field"><label>رسوم إضافية (د.أ)</label><input id="pgFees" type="number" value="${p.additionalFeesJod}"></div>
+        <div class="field"><label>إجمالي الليالي</label><input id="pgNights" type="number" value="${p.totalNights}"></div>
+        <div class="field"><label>ليالي مكة / المدينة</label><div class="row-nowrap"><input id="pgMk" type="number" value="${p.makkahNights}" placeholder="مكة"><input id="pgMd" type="number" value="${p.madinahNights}" placeholder="المدينة"></div></div>
+        <div class="field"><label>النقل</label><select id="pgTr">${['باص','طيران'].map(t=>`<option ${p.transportType===t?'selected':''}>${t}</option>`).join('')}</select></div>
+        <div class="field"><label>مستوى الباص / الناقل</label><input id="pgBus" value="${esc(p.busQuality)}"></div>
+        <div class="field"><label>فندق مكة</label><input id="pgHm" value="${esc(p.hotelMakkah)}"></div>
+        <div class="field"><label>فندق المدينة</label><input id="pgHd" value="${esc(p.hotelMadinah)}"></div>
+        <div class="field"><label>المسافة عن الحرم</label><input id="pgDist" value="${esc(p.hotelDistance)}"></div>
+        <div class="field"><label>نوع الغرفة / عدد الأشخاص</label><div class="row-nowrap"><input id="pgRoom" value="${esc(p.roomType)}"><input id="pgPpl" type="number" value="${p.peoplePerRoom}"></div></div>
+        <div class="field"><label>هاتف المكتب</label><input id="pgPh" value="${esc(p.phone)}"></div>
+        <div class="field"><label>رابط المصدر / الموقع</label><input id="pgWeb" value="${esc(p.website||p.sourceLink)}"></div>
+      </div>
+      <div class="row mb-1">
+        <label class="check-row"><input id="pgVisa" type="checkbox" ${p.visaIncluded?'checked':''}><span>التأشيرة مشمولة</span></label>
+        <label class="check-row"><input id="pgIns" type="checkbox" ${p.insuranceIncluded?'checked':''}><span>التأمين مشمول</span></label>
+      </div>
+      <div class="field"><label>ملاحظات وشروط الإلغاء</label><textarea id="pgNotes">${esc(p.notes)}</textarea></div>
+      <div class="row" style="justify-content:flex-end"><button class="btn outline" onclick="document.getElementById('modalBackdrop').classList.remove('open')">إلغاء</button><button class="btn" id="pgSave">حفظ العرض</button></div>
+    `);
+    document.getElementById('pgSave').onclick = ()=>{
+      const ag = document.getElementById('pgAg').value.trim(); if(!ag) return toast('أدخل اسم المكتب');
+      const obj = Object.assign({}, p, {
+        id:p.id||uid(), agencyName:ag, verificationStatus:document.getElementById('pgVer').value,
+        basePriceJod:num(document.getElementById('pgPrice').value), additionalFeesJod:num(document.getElementById('pgFees').value),
+        totalNights:num(document.getElementById('pgNights').value), makkahNights:num(document.getElementById('pgMk').value), madinahNights:num(document.getElementById('pgMd').value),
+        transportType:document.getElementById('pgTr').value, busQuality:document.getElementById('pgBus').value,
+        hotelMakkah:document.getElementById('pgHm').value, hotelMadinah:document.getElementById('pgHd').value,
+        hotelDistance:document.getElementById('pgDist').value, roomType:document.getElementById('pgRoom').value, peoplePerRoom:num(document.getElementById('pgPpl').value)||4,
+        phone:document.getElementById('pgPh').value, website:document.getElementById('pgWeb').value,
+        visaIncluded:document.getElementById('pgVisa').checked, insuranceIncluded:document.getElementById('pgIns').checked,
+        notes:document.getElementById('pgNotes').value, lastVerified:VERIFIED_DATE
+      });
+      if(id){ const i=state.packages.findIndex(x=>x.id===id); state.packages[i]=obj; } else state.packages.push(obj);
+      saveState(); closeModal(); renderPackages(); toast('تم حفظ العرض');
+    };
+  },
+  togglePkgCheck: id=>{ const c=state.packageChecklist.find(x=>x.id===id); if(c){ c.done=!c.done; saveState(); renderPkgChecklist(); } },
+  delDoc: id=>confirmModal('حذف وثيقة','حذف هذا السجل؟',()=>{ state.documents=state.documents.filter(x=>x.id!==id); saveState(); renderDocuments(); }),
+  openDocModal: id=>{
+    const d = id ? state.documents.find(x=>x.id===id) : { id:'', type:'أخرى', title:'', status:'غير جاهز', refCode:'', link:'', notes:'', privateDoc:true };
+    openModal(`
+      <h2>${id?'تعديل وثيقة':'إضافة وثيقة'}</h2>
+      <div class="grid-2">
+        <div class="field"><label>النوع</label><select id="dcType">${['جواز السفر','التأشيرة','تذاكر السفر','عقد المكتب','حجز الفندق','إيصال دفع','تأمين صحي','شهادة صحية','أخرى'].map(t=>`<option ${d.type===t?'selected':''}>${t}</option>`).join('')}</select></div>
+        <div class="field"><label>الحالة</label><select id="dcStat">${['غير جاهز','قيد الإصدار','جاهز'].map(s=>`<option ${d.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
+      </div>
+      <div class="field"><label>العنوان</label><input id="dcTitle" value="${esc(d.title)}"></div>
+      <div class="grid-2">
+        <div class="field"><label>رقم مرجعي</label><input id="dcRef" value="${esc(d.refCode)}"></div>
+        <div class="field"><label>رابط (إن وجد)</label><input id="dcLink" value="${esc(d.link)}"></div>
+      </div>
+      <div class="field"><label>ملاحظات</label><textarea id="dcNotes">${esc(d.notes)}</textarea></div>
+      <label class="check-row mb-1"><input id="dcPriv" type="checkbox" ${d.privateDoc?'checked':''}><span>وثيقة خاصة (تُستبعد من الطباعة)</span></label>
+      <div class="row" style="justify-content:flex-end"><button class="btn outline" onclick="document.getElementById('modalBackdrop').classList.remove('open')">إلغاء</button><button class="btn" id="dcSave">حفظ</button></div>
+    `);
+    document.getElementById('dcSave').onclick = ()=>{
+      const title=document.getElementById('dcTitle').value.trim(); if(!title) return toast('أدخل عنوان الوثيقة');
+      const obj = { id:d.id||uid(), type:document.getElementById('dcType').value, status:document.getElementById('dcStat').value, title, refCode:document.getElementById('dcRef').value, link:document.getElementById('dcLink').value, notes:document.getElementById('dcNotes').value, privateDoc:document.getElementById('dcPriv').checked };
+      if(id){ const i=state.documents.findIndex(x=>x.id===id); state.documents[i]=obj; } else state.documents.push(obj);
+      saveState(); closeModal(); renderDocuments(); toast('تم حفظ الوثيقة');
+    };
+  },
+  saveRelNotes: v=>{ state.religiousNotes=v; saveState(); },
+  setDuaSearch: v=>{ duaSearch=v; renderDuas(); },
+  setDuaCat: v=>{ duaCat=v; renderDuas(); },
+  toggleDuaFavOnly: ()=>{ duaFavOnly=!duaFavOnly; renderDuas(); },
+  toggleDuaFav: id=>{ const d=state.duas.find(x=>x.id===id); if(d){ d.fav=!d.fav; saveState(); renderDuas(); } },
+  copyDua: id=>{ const d=state.duas.find(x=>x.id===id); if(d) copyText(d.text); },
+  openDuaModal: ()=>{
+    openModal(`
+      <h2>إضافة دعاء شخصي</h2>
+      <div class="field"><label>نص الدعاء</label><textarea id="duTxt"></textarea></div>
+      <div class="field"><label>المعنى أو الغرض</label><input id="duMean"></div>
+      <div class="row" style="justify-content:flex-end"><button class="btn outline" onclick="document.getElementById('modalBackdrop').classList.remove('open')">إلغاء</button><button class="btn" id="duSave">إضافة</button></div>
+    `);
+    document.getElementById('duSave').onclick = ()=>{
+      const text=document.getElementById('duTxt').value.trim(); if(!text) return toast('أدخل نص الدعاء');
+      state.duas.unshift({ id:uid(), cat:'أدعية شخصية', text, meaning:document.getElementById('duMean').value||'دعاء شخصي', source:'دعاء شخصي', ref:'—', auth:'شخصي', fav:true });
+      saveState(); closeModal(); renderDuas(); toast('تمت إضافة الدعاء');
+    };
+  },
+  setWorship: (k,v)=>{ state.worship[k]=v; saveState(); renderWorship(); },
+  toggleWorship: (d,k)=>{ state.worship.logs[d][k]=!state.worship.logs[d][k]; saveState(); renderWorship(); },
+  setWorshipLog: (d,k,v)=>{ state.worship.logs[d][k]=v; saveState(); },
+  setFin: (k,v)=>{ state.finance[k]=Number(v)||0; saveState(); },
+  setExpFilter: (k,v)=>{ if(k==='search') expSearch=v; else if(k==='cat') expCat=v; else expDate=v; renderLedger(); },
+  delExpense: id=>confirmModal('حذف مصروف','حذف هذا المصروف من السجل؟',()=>{ state.finance.expenses=state.finance.expenses.filter(x=>x.id!==id); saveState(); renderLedger(); }),
+  openExpenseModal: id=>{
+    const e = id ? state.finance.expenses.find(x=>x.id===id) : { id:'', name:'', category:'الطعام', amount:'', currency:'SAR', rateUsed:state.finance.sarToJod, date:new Date().toISOString().slice(0,10), paymentMethod:'نقدًا', paid:true, notes:'' };
+    openModal(`
+      <h2>${id?'تعديل مصروف':'تسجيل مصروف جديد'}</h2>
+      <div class="field"><label>وصف المصروف</label><input id="exName" value="${esc(e.name)}" placeholder="مثال: وجبة غداء / تاكسي"></div>
+      <div class="grid-2">
+        <div class="field"><label>الفئة</label><select id="exCat">${['باقة العمرة','التأشيرة','النقل','السكن','الطعام','المشروبات','الشريحة والإنترنت','القطار','التاكسي','التسوق','الطوارئ','الهدايا','أخرى'].map(c=>`<option ${e.category===c?'selected':''}>${c}</option>`).join('')}</select></div>
+        <div class="field"><label>المبلغ</label><input id="exAmt" type="number" step="0.01" value="${e.amount}"></div>
+        <div class="field"><label>العملة</label><select id="exCur">${['SAR','JOD','USD'].map(c=>`<option ${e.currency===c?'selected':''}>${c}</option>`).join('')}</select></div>
+        <div class="field"><label>التاريخ</label><input id="exDate" type="date" value="${esc(e.date)}"></div>
+        <div class="field"><label>وسيلة الدفع</label><select id="exPay">${['نقدًا','بطاقة بنكية','تحويل'].map(m=>`<option ${e.paymentMethod===m?'selected':''}>${m}</option>`).join('')}</select></div>
+        <div class="field"><label>الحالة</label><select id="exPaid"><option value="1" ${e.paid?'selected':''}>مدفوع</option><option value="0" ${!e.paid?'selected':''}>التزام غير مدفوع</option></select></div>
+      </div>
+      <div class="field"><label>ملاحظات</label><input id="exNotes" value="${esc(e.notes)}"></div>
+      <div class="row" style="justify-content:flex-end"><button class="btn outline" onclick="document.getElementById('modalBackdrop').classList.remove('open')">إلغاء</button><button class="btn" id="exSave">حفظ</button></div>
+    `);
+    document.getElementById('exSave').onclick = ()=>{
+      const name=document.getElementById('exName').value.trim()||'مصروف';
+      const amt=num(document.getElementById('exAmt').value); if(!(amt>0)) return toast('أدخل مبلغًا أكبر من صفر');
+      const cur=document.getElementById('exCur').value;
+      const rateUsed = cur==='SAR'?state.finance.sarToJod:(cur==='USD'?state.finance.usdToJod:1);
+      const obj = { id:e.id||uid(), name, category:document.getElementById('exCat').value, amount:amt, currency:cur, rateUsed, date:document.getElementById('exDate').value, paymentMethod:document.getElementById('exPay').value, paid:document.getElementById('exPaid').value==='1', notes:document.getElementById('exNotes').value };
+      if(id){ const i=state.finance.expenses.findIndex(x=>x.id===id); state.finance.expenses[i]=obj; } else state.finance.expenses.unshift(obj);
+      saveState(); closeModal(); renderLedger(); toast('تم حفظ المصروف');
+    };
+  },
+  exportExpensesCsv: ()=>{
+    const rows = [['الاسم','الفئة','المبلغ','العملة','المكافئ بالدينار','الحالة','التاريخ','ملاحظات']];
+    (state.finance.expenses||[]).forEach(e=>{
+      const jod = num(e.amount) * (e.currency==='JOD'?1:(Number(e.rateUsed)||state.finance.sarToJod));
+      rows.push([e.name, e.category, e.amount, e.currency, jod.toFixed(2), e.paid?'مدفوع':'غير مدفوع', e.date, e.notes||'']);
+    });
+    const csv = '\uFEFF' + rows.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(',')).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+    a.download = 'umrah-expenses-2027.csv'; a.click(); URL.revokeObjectURL(a.href);
+  },
+  setCalc: (k,v)=>{ if(k==='amt') calcAmt=num(v); else calcPair=v; renderCalculators(); },
+  setTaskFilter: (k,v)=>{ if(k==='search') taskSearch=v; else taskStatusFilter=v; renderTasks(); },
+  setTaskStatus: (id,v)=>{ const t=state.tasks.find(x=>x.id===id); if(t){ t.status=v; saveState(); renderTasks(); } },
+  delTask: id=>confirmModal('حذف مهمة','حذف هذه المهمة؟',()=>{ state.tasks=state.tasks.filter(x=>x.id!==id); saveState(); renderTasks(); }),
+  openTaskModal: id=>{
+    const t = id ? state.tasks.find(x=>x.id===id) : { id:'', title:'', desc:'', category:'تخطيط', deadline:'', priority:'متوسطة', status:'لم يبدأ', stage:1, sourceLink:'', reminder:'', notes:'' };
+    openModal(`
+      <h2>${id?'تعديل مهمة':'إضافة مهمة جديدة'}</h2>
+      <div class="field"><label>العنوان</label><input id="tkTitle" value="${esc(t.title)}"></div>
+      <div class="field"><label>الوصف</label><textarea id="tkDesc">${esc(t.desc)}</textarea></div>
+      <div class="grid-2">
+        <div class="field"><label>الفئة</label><input id="tkCat" value="${esc(t.category)}"></div>
+        <div class="field"><label>الموعد النهائي</label><input id="tkDead" type="date" value="${esc(t.deadline)}"></div>
+        <div class="field"><label>الأولوية</label><select id="tkPrio">${['عالية','متوسطة','منخفضة'].map(p=>`<option ${t.priority===p?'selected':''}>${p}</option>`).join('')}</select></div>
+        <div class="field"><label>الحالة</label><select id="tkStat">${['لم يبدأ','قيد التنفيذ','مكتمل','بانتظار التأكيد','متوقف'].map(s=>`<option ${t.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
+      </div>
+      <div class="field"><label>المرحلة المرتبطة (1–12)</label><input id="tkStage" type="number" min="1" max="12" value="${t.stage}"></div>
+      <div class="field"><label>ملاحظات</label><input id="tkNotes" value="${esc(t.notes)}"></div>
+      <div class="row" style="justify-content:flex-end"><button class="btn outline" onclick="document.getElementById('modalBackdrop').classList.remove('open')">إلغاء</button><button class="btn" id="tkSave">حفظ</button></div>
+    `);
+    document.getElementById('tkSave').onclick = ()=>{
+      const title=document.getElementById('tkTitle').value.trim(); if(!title) return toast('أدخل عنوان المهمة');
+      const obj = Object.assign({}, t, { id:t.id||uid(), title, desc:document.getElementById('tkDesc').value, category:document.getElementById('tkCat').value, deadline:document.getElementById('tkDead').value, priority:document.getElementById('tkPrio').value, status:document.getElementById('tkStat').value, stage:Math.min(12,Math.max(1,num(document.getElementById('tkStage').value)||1)), notes:document.getElementById('tkNotes').value });
+      if(id){ const i=state.tasks.findIndex(x=>x.id===id); state.tasks[i]=obj; } else state.tasks.unshift(obj);
+      saveState(); closeModal(); renderTasks(); toast('تم حفظ المهمة');
+    };
+  },
+  openAppModal: id=>{
+    const a = id ? state.apps.find(x=>x.id===id) : { id:'', cat:'خدمات سعودية رسمية', name:'', website:'', ios:'', android:'', purpose:'', reqLevel:'موصى به', whenInstall:'', whenUse:'', registration:'', docs:'', steps:'', warnings:'', mistakes:'', worksIn:'الأردن والسعودية', internet:'نعم', fees:'مجاني' };
+    openModal(`
+      <h2>${id?'تعديل تطبيق/موقع':'إضافة تطبيق أو موقع'}</h2>
+      <div class="grid-2">
+        <div class="field"><label>الاسم</label><input id="apName" value="${esc(a.name)}"></div>
+        <div class="field"><label>الأهمية</label><select id="apReq">${['إلزامي','موصى به','اختياري'].map(r=>`<option ${a.reqLevel===r?'selected':''}>${r}</option>`).join('')}</select></div>
+        <div class="field"><label>الموقع الرسمي</label><input id="apWeb" value="${esc(a.website)}"></div>
+        <div class="field"><label>رابط App Store</label><input id="apIos" value="${esc(a.ios)}"></div>
+      </div>
+      <div class="field"><label>الغرض</label><input id="apPurp" value="${esc(a.purpose)}"></div>
+      <div class="field"><label>الخطوات والتعليمات</label><textarea id="apSteps">${esc(a.steps)}</textarea></div>
+      <div class="row" style="justify-content:flex-end"><button class="btn outline" onclick="document.getElementById('modalBackdrop').classList.remove('open')">إلغاء</button><button class="btn" id="apSave">حفظ</button></div>
+    `);
+    document.getElementById('apSave').onclick = ()=>{
+      const name=document.getElementById('apName').value.trim(); if(!name) return toast('أدخل الاسم');
+      const obj = Object.assign({}, a, { id:a.id||uid(), name, reqLevel:document.getElementById('apReq').value, website:document.getElementById('apWeb').value, ios:document.getElementById('apIos').value, purpose:document.getElementById('apPurp').value, steps:document.getElementById('apSteps').value });
+      if(id){ const i=state.apps.findIndex(x=>x.id===id); state.apps[i]=obj; } else state.apps.push(obj);
+      saveState(); closeModal(); renderApps(); toast('تم الحفظ');
+    };
+  },
+  delFood: id=>confirmModal('حذف مطعم','حذف هذا المكان؟',()=>{ state.restaurants=state.restaurants.filter(x=>x.id!==id); saveState(); renderFood(); }),
+  openFoodModal: id=>{
+    const r = id ? state.restaurants.find(x=>x.id===id) : { id:'', cat:'أكل اقتصادي', name:'', location:'', mapUrl:'', estPriceSar:'', hours:'', foodType:'', rating:'', verifiedDate:VERIFIED_DATE, notes:'' };
+    openModal(`
+      <h2>${id?'تعديل مكان طعام':'إضافة مطعم / سوبرماركت'}</h2>
+      <div class="grid-2">
+        <div class="field"><label>الفئة</label><select id="fdCat">${['قرب الحرم','أكل اقتصادي','وجبات سريعة','أكل سعودي محلي','مقاهي','سوبرماركت','بقالات'].map(c=>`<option ${r.cat===c?'selected':''}>${c}</option>`).join('')}</select></div>
+        <div class="field"><label>الاسم</label><input id="fdName" value="${esc(r.name)}"></div>
+        <div class="field"><label>الموقع</label><input id="fdLoc" value="${esc(r.location)}"></div>
+        <div class="field"><label>السعر التقديري (SAR)</label><input id="fdPrice" value="${esc(r.estPriceSar)}"></div>
+      </div>
+      <div class="field"><label>رابط الخريطة</label><input id="fdMap" value="${esc(r.mapUrl)}"></div>
+      <div class="field"><label>ملاحظات</label><input id="fdNotes" value="${esc(r.notes)}"></div>
+      <div class="row" style="justify-content:flex-end"><button class="btn outline" onclick="document.getElementById('modalBackdrop').classList.remove('open')">إلغاء</button><button class="btn" id="fdSave">حفظ</button></div>
+    `);
+    document.getElementById('fdSave').onclick = ()=>{
+      const name=document.getElementById('fdName').value.trim(); if(!name) return toast('أدخل الاسم');
+      const obj = Object.assign({}, r, { id:r.id||uid(), cat:document.getElementById('fdCat').value, name, location:document.getElementById('fdLoc').value, estPriceSar:document.getElementById('fdPrice').value, mapUrl:document.getElementById('fdMap').value, notes:document.getElementById('fdNotes').value });
+      if(id){ const i=state.restaurants.findIndex(x=>x.id===id); state.restaurants[i]=obj; } else state.restaurants.push(obj);
+      saveState(); closeModal(); renderFood(); toast('تم الحفظ');
+    };
+  },
+  toggleHealth: id=>{ const h=state.healthReqs.find(x=>x.id===id); if(h){ h.done=!h.done; saveState(); renderHealth(); } },
+  openHealthModal: id=>{
+    const h = id ? state.healthReqs.find(x=>x.id===id) : { id:'', title:'', status:'موصى به', desc:'', source:'', verifiedDate:VERIFIED_DATE, deadline:'', done:false, notes:'' };
+    openModal(`
+      <h2>${id?'تعديل متطلب صحي':'إضافة متطلب صحي'}</h2>
+      <div class="field"><label>العنوان</label><input id="hlTitle" value="${esc(h.title)}"></div>
+      <div class="grid-2">
+        <div class="field"><label>الحالة</label><select id="hlStat">${['إلزامي','موصى به'].map(s=>`<option ${h.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
+        <div class="field"><label>الموعد</label><input id="hlDead" type="date" value="${esc(h.deadline)}"></div>
+      </div>
+      <div class="field"><label>التفاصيل</label><textarea id="hlDesc">${esc(h.desc)}</textarea></div>
+      <div class="field"><label>ملاحظاتي</label><input id="hlNotes" value="${esc(h.notes)}"></div>
+      <div class="row" style="justify-content:flex-end"><button class="btn outline" onclick="document.getElementById('modalBackdrop').classList.remove('open')">إلغاء</button><button class="btn" id="hlSave">حفظ</button></div>
+    `);
+    document.getElementById('hlSave').onclick = ()=>{
+      const title=document.getElementById('hlTitle').value.trim(); if(!title) return toast('أدخل العنوان');
+      const obj = Object.assign({}, h, { id:h.id||uid(), title, status:document.getElementById('hlStat').value, deadline:document.getElementById('hlDead').value, desc:document.getElementById('hlDesc').value, notes:document.getElementById('hlNotes').value });
+      if(id){ const i=state.healthReqs.findIndex(x=>x.id===id); state.healthReqs[i]=obj; } else state.healthReqs.push(obj);
+      saveState(); closeModal(); renderHealth(); toast('تم الحفظ');
+    };
+  },
+  setEm: (k,v)=>{ state.emergencyContacts[k]=v; saveState(); },
+  togglePrivExp: v=>{ state.ui.excludePrivateInExport=v; saveState(); },
+  exportJson: ()=>{
+    const copy = JSON.parse(JSON.stringify(state));
+    if(state.ui.excludePrivateInExport) copy.documents = copy.documents.filter(d=>!d.privateDoc);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(copy,null,2)],{type:'application/json'}));
+    a.download = 'umrah-os-2027-backup.json'; a.click(); URL.revokeObjectURL(a.href);
+    toast('تم تصدير النسخة الاحتياطية');
+  },
+  importJson: file=>{
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      try{
+        const parsed = JSON.parse(reader.result);
+        if(!parsed || !parsed.profile || !parsed.finance) throw new Error('صيغة غير صالحة');
+        state = mergeDefaults(getDefaultState(), parsed);
+        saveState(); renderCurrentView(); toast('تم استيراد النسخة الاحتياطية بنجاح ✓');
+      }catch(e){ toast('فشل الاستيراد: ملف غير صالح'); }
+    };
+    reader.readAsText(file);
+  },
+  resetAll: ()=>{
+    confirmModal('استعادة البيانات الافتراضية','سيتم مسح جميع تعديلاتك الحالية واستعادة القيم الافتراضية. هل أنت متأكد؟',()=>{
+      try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
+      state = getDefaultState(); saveState(); switchView('overview'); toast('تمت استعادة البيانات الافتراضية');
+    });
+  }
+};
+
+/* INIT */
+switchView(state.ui.view || 'overview');
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+})();
+</script>
+</body>
+</html>
